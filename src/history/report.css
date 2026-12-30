@@ -1,0 +1,25 @@
+*{box-sizing:border-box}body{margin:32px auto;padding:0 4%;max-width:1260px;line-height:1.65;font:15px/1.65 "Segoe UI","Microsoft JhengHei",sans-serif;color:#203747;overflow-wrap:anywhere}
+header,.counts{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
+header{border-bottom:3px solid #0f8e7a;color:#107663;padding-bottom:13px}
+.counts>div{background:#edf6f5;padding:16px 23px;border-radius:8px;flex:1;color:#345668}
+strong{display:block;font-size:30px;color:#056b60}
+h1{font-size:31px;line-height:1.25}h2{font-size:21px;margin-top:32px;border-bottom:1px solid #cbdbe1;padding-bottom:8px;break-after:avoid}
+small{font-weight:400;color:#547180;margin-left:8px}
+article{border:1px solid #ccdce1;padding:14px 17px;border-radius:6px;margin-bottom:10px;break-inside:avoid}
+p{color:#455e6f;margin:8px 0}b{font-size:16px}.note,.note:empty{white-space:pre-wrap}.note:not(:empty){padding:12px 18px;background:#fff6df;color:#634914}
+code,pre{font:12px/1.6 Consolas,monospace;white-space:pre-wrap}summary{cursor:pointer;color:#087866}
+.dataTable{max-width:100%;overflow-x:auto}
+.dataTable:focus-visible{outline:2px solid #087866;outline-offset:2px}
+table{width:100%;min-width:720px;border-collapse:collapse;font-size:13px;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:7px;border-bottom:1px solid #dce6ea;vertical-align:top}th{background:#edf3f7;white-space:nowrap}
+td{unicode-bidi:plaintext}tr{break-inside:avoid}footer{margin:24px 0 0;padding:16px 0;color:#4b6875}
+@media screen and (max-width:700px){body{margin-top:18px}.counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.counts>div{padding:10px 12px;font-size:13px}h1{font-size:25px}h2{font-size:19px}strong{font-size:25px}}
+nav{display:flex;flex-wrap:wrap;gap:2px 20px;border-block:1px solid #cbdbe1;padding:5px 0;margin:18px 0}
+a{display:inline-flex;align-items:center;color:#066c60;text-underline-offset:4px;min-height:40px}
+.back{margin-top:6px;font-size:14px}
+.back+h2,nav+h2{margin-top:12px}
+.limit{border-left:4px solid #b87415;padding:10px 14px;background:#fff6df;color:#66450b}
+article p:empty{display:none}
+:focus-visible{outline:2px solid #087866;outline-offset:3px}
+h2,nav{scroll-margin-block-start:12px}
+@media print{nav,.back{display:none}@page{size:A4 landscape;margin:13mm}body{margin:0;padding:0;font-size:10pt}.dataTable{overflow:visible}table{min-width:0;font-size:8pt}th,td{padding:4px}header{font-size:9pt}}

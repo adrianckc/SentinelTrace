@@ -1,0 +1,140 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SentinelTrace webhook v1",
+  "type": "object",
+  "oneOf": [
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "sentineltrace.webhook.v1"
+        },
+        "type": {
+          "const": "sentineltrace.test"
+        },
+        "data": {
+          "$ref": "#/$defs/test"
+        }
+      },
+      "required": [
+        "schema",
+        "type",
+        "data"
+      ],
+      "additionalProperties": false
+    },
+    {
+      "type": "object",
+      "properties": {
+        "schema": {
+          "const": "sentineltrace.webhook.v1"
+        },
+        "type": {
+          "const": "sentineltrace.summary"
+        },
+        "data": {
+          "$ref": "#/$defs/summary"
+        }
+      },
+      "required": [
+        "schema",
+        "type",
+        "data"
+      ],
+      "additionalProperties": false
+    }
+  ],
+  "$defs": {
+    "test": {
+      "type": "object",
+      "properties": {
+        "synthetic": {
+          "const": true
+        }
+      },
+      "required": [
+        "synthetic"
+      ],
+      "additionalProperties": false
+    },
+    "summary": {
+      "type": "object",
+      "properties": {
+        "sessions": {
+          "type": "integer",
+          "minimum": 1,
+          "maximum": 20
+        },
+        "events": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "packets": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "alerts": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "active": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "suppressed": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "peak_score": {
+          "type": "integer",
+          "minimum": 0,
+          "maximum": 100
+        },
+        "active_by_rule": {
+          "type": "object",
+          "patternProperties": {
+            "^ST-00[1-7]$": {
+              "type": "integer",
+              "minimum": 0
+            }
+          },
+          "additionalProperties": false
+        },
+        "intel_applied": {
+          "type": "boolean"
+        },
+        "ioc_hits": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "sigma_hits": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "unknown_evaluations": {
+          "type": "integer",
+          "minimum": 0
+        },
+        "source_limited": {
+          "type": "boolean"
+        }
+      },
+      "required": [
+        "sessions",
+        "events",
+        "packets",
+        "alerts",
+        "active",
+        "suppressed",
+        "peak_score",
+        "active_by_rule",
+        "intel_applied",
+        "ioc_hits",
+        "sigma_hits",
+        "unknown_evaluations",
+        "source_limited"
+      ],
+      "additionalProperties": false
+    }
+  }
+}

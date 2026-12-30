@@ -1,0 +1,52 @@
+{
+  "schema": "sentineltrace.intel.v1",
+  "indicators": [
+    {
+      "id": "LAB-DNS",
+      "kind": "domain",
+      "value": "localhost",
+      "level": "low",
+      "confidence": 100,
+      "source": "SentinelTrace Lab",
+      "note": "教學示例，無害測試資料。"
+    },
+    {
+      "id": "LAB-FILE",
+      "kind": "file",
+      "value": "C:\\Lab\\control\\example-00.txt",
+      "level": "low",
+      "confidence": 100,
+      "source": "SentinelTrace Lab",
+      "note": "教學示例，無害測試資料。"
+    },
+    {
+      "id": "LAB-NET",
+      "kind": "cidr",
+      "value": "198.51.100.0/24",
+      "level": "low",
+      "confidence": 100,
+      "source": "SentinelTrace Lab",
+      "note": "教學示例，無害測試資料。"
+    },
+    {
+      "id": "LAB-HASH",
+      "kind": "sha256",
+      "value": "3e3a381889ce70ea636e6a4530b8f426cf888c022bb10e4057b08efa849d8bb1",
+      "level": "informational",
+      "confidence": 100,
+      "source": "SentinelTrace Lab",
+      "note": "教學示例，無害測試資料。"
+    }
+  ],
+  "rules": [
+    {
+      "yaml": "title: 本機測試程序查詢 localhost\nid: a12d1783-fe6d-48b3-899a-d4c06e8cc201\nstatus: test\nauthor: SentinelTrace Lab\nlogsource:\n  product: windows\n  category: dns_query\ndetection:\n  query:\n    QueryName: localhost\n    QueryType:\n      - 1\n      - 28\n  condition: query\nfalsepositives:\n  - 一般環回測試\nlevel: low\n"
+    },
+    {
+      "yaml": "title: 測試登錄值寫入\nid: 4847dca6-7bb0-4acc-95c1-cd71e90c4101\nstatus: test\nauthor: SentinelTrace Lab\nlogsource:\n  product: windows\n  category: registry_set\ndetection:\n  write:\n    TargetObject|endswith: '\\SentinelTraceLab\\TestLabel'\n    Status: 0\n  condition: write\nlevel: medium\n"
+    },
+    {
+      "yaml": "title: 教學封包中的 DNS 問題\nid: 0f8594f2-5b9e-49ba-885b-a65b256ab301\nstatus: test\nauthor: SentinelTrace Lab\nlogsource:\n  category: packet\ndetection:\n  request:\n    QueryName|endswith: '.test'\n    DestinationPort: 53\n    Response: false\n  condition: request\nlevel: informational\n"
+    }
+  ]
+}

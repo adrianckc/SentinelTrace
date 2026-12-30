@@ -1,0 +1,383 @@
+<!doctype html><html lang="zh-HK"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>本機活動及情報比對示例</title><style>*{box-sizing:border-box}body{margin:32px auto;padding:0 4%;max-width:1260px;line-height:1.65;font:15px/1.65 "Segoe UI","Microsoft JhengHei",sans-serif;color:#203747;overflow-wrap:anywhere}
+header,.counts{display:flex;gap:12px;justify-content:space-between;flex-wrap:wrap}
+header{border-bottom:3px solid #0f8e7a;color:#107663;padding-bottom:13px}
+.counts>div{background:#edf6f5;padding:16px 23px;border-radius:8px;flex:1;color:#345668}
+strong{display:block;font-size:30px;color:#056b60}
+h1{font-size:31px;line-height:1.25}h2{font-size:21px;margin-top:32px;border-bottom:1px solid #cbdbe1;padding-bottom:8px;break-after:avoid}
+small{font-weight:400;color:#547180;margin-left:8px}
+article{border:1px solid #ccdce1;padding:14px 17px;border-radius:6px;margin-bottom:10px;break-inside:avoid}
+p{color:#455e6f;margin:8px 0}b{font-size:16px}.note,.note:empty{white-space:pre-wrap}.note:not(:empty){padding:12px 18px;background:#fff6df;color:#634914}
+code,pre{font:12px/1.6 Consolas,monospace;white-space:pre-wrap}summary{cursor:pointer;color:#087866}
+.dataTable{max-width:100%;overflow-x:auto}
+.dataTable:focus-visible{outline:2px solid #087866;outline-offset:2px}
+table{width:100%;min-width:720px;border-collapse:collapse;font-size:13px;text-align:left;font-variant-numeric:tabular-nums}
+th,td{padding:7px;border-bottom:1px solid #dce6ea;vertical-align:top}th{background:#edf3f7;white-space:nowrap}
+td{unicode-bidi:plaintext}tr{break-inside:avoid}footer{margin:24px 0 0;padding:16px 0;color:#4b6875}
+@media screen and (max-width:700px){body{margin-top:18px}.counts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}.counts>div{padding:10px 12px;font-size:13px}h1{font-size:25px}h2{font-size:19px}strong{font-size:25px}}
+nav{display:flex;flex-wrap:wrap;gap:2px 20px;border-block:1px solid #cbdbe1;padding:5px 0;margin:18px 0}
+a{display:inline-flex;align-items:center;color:#066c60;text-underline-offset:4px;min-height:40px}
+.back{margin-top:6px;font-size:14px}
+.back+h2,nav+h2{margin-top:12px}
+.limit{border-left:4px solid #b87415;padding:10px 14px;background:#fff6df;color:#66450b}
+article p:empty{display:none}
+:focus-visible{outline:2px solid #087866;outline-offset:3px}
+h2,nav{scroll-margin-block-start:12px}
+@media print{nav,.back{display:none}@page{size:A4 landscape;margin:13mm}body{margin:0;padding:0;font-size:10pt}.dataTable{overflow:visible}table{min-width:0;font-size:8pt}th,td{padding:4px}header{font-size:9pt}}
+</style><body>
+<header><b>SentinelTrace　 /　 本機調查快照</b><span>v1.1.0　·　2026-12-30 15:54:18 HKT</span></header><h1>本機活動及情報比對示例</h1>
+<div class="counts"><div><strong>3</strong>工作階段</div><div><strong>114</strong>事件（含封包）</div><div><strong>3</strong>告警（含已抑制）</div><div><strong>39</strong>封包</div></div>
+<p>只反映所選記錄。未見告警亦未能排除其他活動。</p><p class="note">S1 是已代換識別資料的時間線。S2 和 S3 使用獨立合成的網絡記錄及封包，供練習配對。情報命中使用隨附的教學規則，僅供練習覆核。請勿將示例解讀為本機事件。</p><p>所有時間為香港時間。告警、重複指標及程序配對均需覆核。報告不含封包原始位元組，仍可包含內部路徑、程序、位址及網域。分享前請先檢查。</p>
+<nav id="contents" tabindex="-1" aria-label="調查目錄"><a href="#sources">來源</a><a href="#intel">威脅情報</a><a href="#groups">命中組別</a><a href="#alerts">告警</a><a href="#evidence">證據</a><a href="#related">跨階段線索</a><a href="#pairs">封包配對</a><a href="#timeline">時間線</a></nav><h2 id="sources" tabindex="-1">來源及完整性</h2><article><b>S1　Example.ndjson</b>　·　timeline / sample　·　未標示遺失<p>首末事件相距 1.777 秒</p><p>64 項事件　3 項待覆核　最高 80 分　0 項配對　0 項有歧義</p><code>SHA-256　415ead964928490286cba3578839fd5c7d6da3533c0951c80b885c3db870407d</code><details><summary>來源統計</summary><pre>[
+  {
+    &quot;active&quot;: 3,
+    &quot;coverage_limited&quot;: false,
+    &quot;event&quot;: &quot;detection_stats&quot;,
+    &quot;evictions&quot;: 0,
+    &quot;identity_skipped&quot;: 0,
+    &quot;late_skipped&quot;: 0,
+    &quot;oversized_skipped&quot;: 0,
+    &quot;ruleset&quot;: &quot;1.1.0&quot;,
+    &quot;source_loss&quot;: false,
+    &quot;suppressed&quot;: 0,
+    &quot;unresolved_skipped&quot;: 0
+  },
+  {
+    &quot;buffers_lost&quot;: 0,
+    &quot;event&quot;: &quot;timeline_stats&quot;,
+    &quot;events&quot;: 64,
+    &quot;events_lost&quot;: 0,
+    &quot;late&quot;: 0,
+    &quot;queue_dropped&quot;: 0
+  }
+]</pre></details></article><article><b>S2　Example.network.ndjson</b>　·　timeline / import　·　未標示遺失<p>首末事件相距 0.421 秒</p><p>11 項事件　0 項待覆核　最高 0 分　0 項配對　0 項有歧義</p><code>SHA-256　028d45badeb0bc67d72ddf80dfb3b80cfcb47511cf35908df63483cf2363e70d</code><details><summary>來源統計</summary><pre>[
+  {
+    &quot;active&quot;: 0,
+    &quot;coverage_limited&quot;: false,
+    &quot;event&quot;: &quot;detection_stats&quot;,
+    &quot;evictions&quot;: 0,
+    &quot;identity_skipped&quot;: 0,
+    &quot;late_skipped&quot;: 0,
+    &quot;oversized_skipped&quot;: 0,
+    &quot;ruleset&quot;: &quot;1.1.0&quot;,
+    &quot;source_loss&quot;: false,
+    &quot;suppressed&quot;: 0,
+    &quot;unresolved_skipped&quot;: 0
+  },
+  {
+    &quot;buffers_lost&quot;: 0,
+    &quot;event&quot;: &quot;timeline_stats&quot;,
+    &quot;events&quot;: 11,
+    &quot;events_lost&quot;: 0,
+    &quot;late&quot;: 0,
+    &quot;queue_dropped&quot;: 0
+  }
+]</pre></details></article><article><b>S3　Example.pcapng</b>　·　packet / import　·　無核心丟包統計<p>首末事件相距 0.585 秒</p><p>39 項事件　0 項待覆核　最高 0 分　39 項配對　0 項有歧義</p><code>SHA-256　b05797e792e2442eff5344727f75e27d3dc7d9edfe5e4a58cde2ad434b90a068</code><details><summary>來源統計</summary><pre>[]</pre></details></article><p>以上 SHA-256 涵蓋封存記錄及封包內容。下列各節標明列出及總計數量。</p><a class="back" href="#contents">返回目錄</a><h2 id="intel" tabindex="-1">本機威脅情報</h2><code>情報包 SHA-256　89b0bed5f1890a4d5b7bfb990450d3efe1c3a8e643f2748a6d7ac2c5fa72c6aa</code><p>IOC 命中 51 次　·　Sigma 命中 8 次　·　資料不足 15 次　·　未解碼封包 0 個　·　來源受限 未標示</p><p>以報告分析時啟用的情報重新比對，命中需人工覆核。每組最多列出首 6 項證據。不同規則可以命中同一項事件。</p><details><summary>Sigma 規則覆蓋</summary><ul><li><code>a12d1783-fe6d-48b3-899a-d4c06e8cc201</code>　dns_query　2 項適用，命中 1 次，資料不足 0 次</li><li><code>4847dca6-7bb0-4acc-95c1-cd71e90c4101</code>　registry_set　1 項適用，命中 1 次，資料不足 0 次</li><li><code>0f8594f2-5b9e-49ba-885b-a65b256ab301</code>　packet　39 項適用，命中 6 次，資料不足 15 次</li></ul></details><a class="back" href="#contents">返回目錄</a><h2 id="groups" tabindex="-1">情報命中組別 <small>6 / 6</small></h2><div class="dataTable" tabindex="0" role="region" aria-label="情報命中組別"><table><thead><tr><th>編號</th><th>類別</th><th>名稱或值</th><th>優先級</th><th>來源</th><th>次數</th><th>證據</th></tr></thead><tbody><tr><td>4847dca6-7bb0-4acc-95c1-cd71e90c4101</td><td>sigma</td><td>測試登錄值寫入</td><td>medium</td><td>SentinelTrace Lab</td><td>1</td><td>S1 #58</td></tr><tr><td>LAB-DNS</td><td>domain</td><td>localhost</td><td>low</td><td>SentinelTrace Lab</td><td>1</td><td>S1 #62</td></tr><tr><td>LAB-FILE</td><td>file</td><td>c:\lab\control\example-00.txt</td><td>low</td><td>SentinelTrace Lab</td><td>2</td><td>S1 #2, S1 #3</td></tr><tr><td>LAB-NET</td><td>cidr</td><td>198.51.100.0/24</td><td>low</td><td>SentinelTrace Lab</td><td>48</td><td>S2 #3, S2 #4, S2 #5, S2 #6, S2 #7, S2 #8</td></tr><tr><td>a12d1783-fe6d-48b3-899a-d4c06e8cc201</td><td>sigma</td><td>本機測試程序查詢 localhost</td><td>low</td><td>SentinelTrace Lab</td><td>1</td><td>S1 #62</td></tr><tr><td>0f8594f2-5b9e-49ba-885b-a65b256ab301</td><td>sigma</td><td>教學封包中的 DNS 問題</td><td>informational</td><td>SentinelTrace Lab</td><td>6</td><td>S3 #1, S3 #6, S3 #14, S3 #19, S3 #27, S3 #32</td></tr></tbody></table></div><details><summary>情報依據及配對欄位</summary><pre>{
+  &quot;active_iocs&quot;: 4,
+  &quot;active_rules&quot;: 3,
+  &quot;as_of_unix_s&quot;: 1798617258,
+  &quot;disabled&quot;: 0,
+  &quot;expired&quot;: 0,
+  &quot;group_count&quot;: 6,
+  &quot;groups&quot;: [
+    {
+      &quot;category&quot;: &quot;registry_set&quot;,
+      &quot;count&quot;: 1,
+      &quot;id&quot;: &quot;4847dca6-7bb0-4acc-95c1-cd71e90c4101&quot;,
+      &quot;kind&quot;: &quot;sigma&quot;,
+      &quot;level&quot;: &quot;medium&quot;,
+      &quot;rule_sha256&quot;: &quot;443d70306b8130b385f2be13b5df276b499221a6aa3907973cc543208f82eb24&quot;,
+      &quot;samples&quot;: [
+        {
+          &quot;event&quot;: &quot;registry_set_value&quot;,
+          &quot;field&quot;: &quot;condition&quot;,
+          &quot;observed&quot;: &quot;write&quot;,
+          &quot;pid&quot;: 1001,
+          &quot;seq&quot;: 58,
+          &quot;sid&quot;: 1,
+          &quot;ts&quot;: 1798509600198857
+        }
+      ],
+      &quot;sessions&quot;: {
+        &quot;1&quot;: 1
+      },
+      &quot;source&quot;: &quot;SentinelTrace Lab&quot;,
+      &quot;tags&quot;: [],
+      &quot;title&quot;: &quot;測試登錄值寫入&quot;
+    },
+    {
+      &quot;confidence&quot;: 100,
+      &quot;count&quot;: 1,
+      &quot;expires_unix_s&quot;: null,
+      &quot;id&quot;: &quot;LAB-DNS&quot;,
+      &quot;include_subdomains&quot;: false,
+      &quot;kind&quot;: &quot;domain&quot;,
+      &quot;level&quot;: &quot;low&quot;,
+      &quot;samples&quot;: [
+        {
+          &quot;event&quot;: &quot;etw_dns_query&quot;,
+          &quot;field&quot;: &quot;QueryName&quot;,
+          &quot;observed&quot;: &quot;localhost&quot;,
+          &quot;pid&quot;: 1001,
+          &quot;seq&quot;: 62,
+          &quot;sid&quot;: 1,
+          &quot;ts&quot;: 1798509600205280
+        }
+      ],
+      &quot;sessions&quot;: {
+        &quot;1&quot;: 1
+      },
+      &quot;source&quot;: &quot;SentinelTrace Lab&quot;,
+      &quot;title&quot;: &quot;localhost&quot;
+    },
+    {
+      &quot;confidence&quot;: 100,
+      &quot;count&quot;: 2,
+      &quot;expires_unix_s&quot;: null,
+      &quot;id&quot;: &quot;LAB-FILE&quot;,
+      &quot;include_subdomains&quot;: false,
+      &quot;kind&quot;: &quot;file&quot;,
+      &quot;level&quot;: &quot;low&quot;,
+      &quot;samples&quot;: [
+        {
+          &quot;event&quot;: &quot;file_write&quot;,
+          &quot;field&quot;: &quot;TargetFilename&quot;,
+          &quot;observed&quot;: &quot;C:\\Lab\\control\\example-00.txt&quot;,
+          &quot;pid&quot;: 1000,
+          &quot;seq&quot;: 2,
+          &quot;sid&quot;: 1,
+          &quot;ts&quot;: 1798509600064159
+        },
+        {
+          &quot;event&quot;: &quot;file_rename_request&quot;,
+          &quot;field&quot;: &quot;TargetFilename&quot;,
+          &quot;observed&quot;: &quot;C:\\Lab\\control\\example-00.txt&quot;,
+          &quot;pid&quot;: 1000,
+          &quot;seq&quot;: 3,
+          &quot;sid&quot;: 1,
+          &quot;ts&quot;: 1798509600064659
+        }
+      ],
+      &quot;sessions&quot;: {
+        &quot;1&quot;: 2
+      },
+      &quot;source&quot;: &quot;SentinelTrace Lab&quot;,
+      &quot;title&quot;: &quot;c:\\lab\\control\\example-00.txt&quot;
+    },
+    {
+      &quot;confidence&quot;: 100,
+      &quot;count&quot;: 48,
+      &quot;expires_unix_s&quot;: null,
+      &quot;id&quot;: &quot;LAB-NET&quot;,
+      &quot;include_subdomains&quot;: false,
+      &quot;kind&quot;: &quot;cidr&quot;,
+      &quot;level&quot;: &quot;low&quot;,
+      &quot;samples&quot;: [
+        {
+          &quot;event&quot;: &quot;etw_udp_send&quot;,
+          &quot;field&quot;: &quot;DestinationIp&quot;,
+          &quot;observed&quot;: &quot;198.51.100.53&quot;,
+          &quot;pid&quot;: 3200,
+          &quot;seq&quot;: 3,
+          &quot;sid&quot;: 2,
+          &quot;ts&quot;: 1798509600007100
+        },
+        {
+          &quot;event&quot;: &quot;etw_udp_receive&quot;,
+          &quot;field&quot;: &quot;SourceIp&quot;,
+          &quot;observed&quot;: &quot;198.51.100.53&quot;,
+          &quot;pid&quot;: 3200,
+          &quot;seq&quot;: 4,
+          &quot;sid&quot;: 2,
+          &quot;ts&quot;: 1798509600015300
+        },
+        {
+          &quot;event&quot;: &quot;etw_tcp_connect&quot;,
+          &quot;field&quot;: &quot;DestinationIp&quot;,
+          &quot;observed&quot;: &quot;198.51.100.53&quot;,
+          &quot;pid&quot;: 3200,
+          &quot;seq&quot;: 5,
+          &quot;sid&quot;: 2,
+          &quot;ts&quot;: 1798509600026000
+        },
+        {
+          &quot;event&quot;: &quot;etw_udp_send&quot;,
+          &quot;field&quot;: &quot;DestinationIp&quot;,
+          &quot;observed&quot;: &quot;198.51.100.53&quot;,
+          &quot;pid&quot;: 3200,
+          &quot;seq&quot;: 6,
+          &quot;sid&quot;: 2,
+          &quot;ts&quot;: 1798509600204600
+        },
+        {
+          &quot;event&quot;: &quot;etw_udp_receive&quot;,
+          &quot;field&quot;: &quot;SourceIp&quot;,
+          &quot;observed&quot;: &quot;198.51.100.53&quot;,
+          &quot;pid&quot;: 3200,
+          &quot;seq&quot;: 7,
+          &quot;sid&quot;: 2,
+          &quot;ts&quot;: 1798509600212800
+        },
+        {
+          &quot;event&quot;: &quot;etw_tcp_connect&quot;,
+          &quot;field&quot;: &quot;DestinationIp&quot;,
+          &quot;observed&quot;: &quot;198.51.100.53&quot;,
+          &quot;pid&quot;: 3200,
+          &quot;seq&quot;: 8,
+          &quot;sid&quot;: 2,
+          &quot;ts&quot;: 1798509600223500
+        }
+      ],
+      &quot;sessions&quot;: {
+        &quot;2&quot;: 9,
+        &quot;3&quot;: 39
+      },
+      &quot;source&quot;: &quot;SentinelTrace Lab&quot;,
+      &quot;title&quot;: &quot;198.51.100.0/24&quot;
+    },
+    {
+      &quot;category&quot;: &quot;dns_query&quot;,
+      &quot;count&quot;: 1,
+      &quot;id&quot;: &quot;a12d1783-fe6d-48b3-899a-d4c06e8cc201&quot;,
+      &quot;kind&quot;: &quot;sigma&quot;,
+      &quot;level&quot;: &quot;low&quot;,
+      &quot;rule_sha256&quot;: &quot;aec91b16c943a825032dd96be5d7e9a6c325ed8f9e1d4891de8dc70703f76d6b&quot;,
+      &quot;samples&quot;: [
+        {
+          &quot;event&quot;: &quot;etw_dns_query&quot;,
+          &quot;field&quot;: &quot;condition&quot;,
+          &quot;observed&quot;: &quot;query&quot;,
+          &quot;pid&quot;: 1001,
+          &quot;seq&quot;: 62,
+          &quot;sid&quot;: 1,
+          &quot;ts&quot;: 1798509600205280
+        }
+      ],
+      &quot;sessions&quot;: {
+        &quot;1&quot;: 1
+      },
+      &quot;source&quot;: &quot;SentinelTrace Lab&quot;,
+      &quot;tags&quot;: [],
+      &quot;title&quot;: &quot;本機測試程序查詢 localhost&quot;
+    },
+    {
+      &quot;category&quot;: &quot;packet&quot;,
+      &quot;count&quot;: 6,
+      &quot;id&quot;: &quot;0f8594f2-5b9e-49ba-885b-a65b256ab301&quot;,
+      &quot;kind&quot;: &quot;sigma&quot;,
+      &quot;level&quot;: &quot;informational&quot;,
+      &quot;rule_sha256&quot;: &quot;24b749eae9d12f5f0a7109f5945849fafd4b9e04387e90ba73d49abeebb75ed0&quot;,
+      &quot;samples&quot;: [
+        {
+          &quot;event&quot;: &quot;packet&quot;,
+          &quot;field&quot;: &quot;condition&quot;,
+          &quot;observed&quot;: &quot;request&quot;,
+          &quot;pid&quot;: null,
+          &quot;seq&quot;: 1,
+          &quot;sid&quot;: 3,
+          &quot;ts&quot;: 1798509600007500
+        },
+        {
+          &quot;event&quot;: &quot;packet&quot;,
+          &quot;field&quot;: &quot;condition&quot;,
+          &quot;observed&quot;: &quot;request&quot;,
+          &quot;pid&quot;: null,
+          &quot;seq&quot;: 6,
+          &quot;sid&quot;: 3,
+          &quot;ts&quot;: 1798509600045000
+        },
+        {
+          &quot;event&quot;: &quot;packet&quot;,
+          &quot;field&quot;: &quot;condition&quot;,
+          &quot;observed&quot;: &quot;request&quot;,
+          &quot;pid&quot;: null,
+          &quot;seq&quot;: 14,
+          &quot;sid&quot;: 3,
+          &quot;ts&quot;: 1798509600205000
+        },
+        {
+          &quot;event&quot;: &quot;packet&quot;,
+          &quot;field&quot;: &quot;condition&quot;,
+          &quot;observed&quot;: &quot;request&quot;,
+          &quot;pid&quot;: null,
+          &quot;seq&quot;: 19,
+          &quot;sid&quot;: 3,
+          &quot;ts&quot;: 1798509600242500
+        },
+        {
+          &quot;event&quot;: &quot;packet&quot;,
+          &quot;field&quot;: &quot;condition&quot;,
+          &quot;observed&quot;: &quot;request&quot;,
+          &quot;pid&quot;: null,
+          &quot;seq&quot;: 27,
+          &quot;sid&quot;: 3,
+          &quot;ts&quot;: 1798509600402500
+        },
+        {
+          &quot;event&quot;: &quot;packet&quot;,
+          &quot;field&quot;: &quot;condition&quot;,
+          &quot;observed&quot;: &quot;request&quot;,
+          &quot;pid&quot;: null,
+          &quot;seq&quot;: 32,
+          &quot;sid&quot;: 3,
+          &quot;ts&quot;: 1798509600440000
+        }
+      ],
+      &quot;sessions&quot;: {
+        &quot;3&quot;: 6
+      },
+      &quot;source&quot;: &quot;SentinelTrace Lab&quot;,
+      &quot;tags&quot;: [],
+      &quot;title&quot;: &quot;教學封包中的 DNS 問題&quot;
+    }
+  ],
+  &quot;limits&quot;: {
+    &quot;excerpt_chars&quot;: 256,
+    &quot;groups&quot;: 256,
+    &quot;samples_per_group&quot;: 6
+  },
+  &quot;pack_sha256&quot;: &quot;89b0bed5f1890a4d5b7bfb990450d3efe1c3a8e643f2748a6d7ac2c5fa72c6aa&quot;,
+  &quot;rule_coverage&quot;: [
+    {
+      &quot;category&quot;: &quot;dns_query&quot;,
+      &quot;eligible&quot;: 2,
+      &quot;enabled&quot;: true,
+      &quot;hits&quot;: 1,
+      &quot;id&quot;: &quot;a12d1783-fe6d-48b3-899a-d4c06e8cc201&quot;,
+      &quot;rule_sha256&quot;: &quot;aec91b16c943a825032dd96be5d7e9a6c325ed8f9e1d4891de8dc70703f76d6b&quot;,
+      &quot;unknown&quot;: 0
+    },
+    {
+      &quot;category&quot;: &quot;registry_set&quot;,
+      &quot;eligible&quot;: 1,
+      &quot;enabled&quot;: true,
+      &quot;hits&quot;: 1,
+      &quot;id&quot;: &quot;4847dca6-7bb0-4acc-95c1-cd71e90c4101&quot;,
+      &quot;rule_sha256&quot;: &quot;443d70306b8130b385f2be13b5df276b499221a6aa3907973cc543208f82eb24&quot;,
+      &quot;unknown&quot;: 0
+    },
+    {
+      &quot;category&quot;: &quot;packet&quot;,
+      &quot;eligible&quot;: 39,
+      &quot;enabled&quot;: true,
+      &quot;hits&quot;: 6,
+      &quot;id&quot;: &quot;0f8594f2-5b9e-49ba-885b-a65b256ab301&quot;,
+      &quot;rule_sha256&quot;: &quot;24b749eae9d12f5f0a7109f5945849fafd4b9e04387e90ba73d49abeebb75ed0&quot;,
+      &quot;unknown&quot;: 15
+    }
+  ],
+  &quot;schema&quot;: &quot;sentineltrace.hunt.v1&quot;,
+  &quot;stats&quot;: {
+    &quot;events&quot;: 114,
+    &quot;inspections&quot;: 0,
+    &quot;ioc_hits&quot;: 51,
+    &quot;sigma_hits&quot;: 8,
+    &quot;source_limited&quot;: false,
+    &quot;undecoded_packets&quot;: 0,
+    &quot;unknown_evaluations&quot;: 15
+  },
+  &quot;total&quot;: 59,
+  &quot;version&quot;: &quot;1.1.0&quot;
+}</pre></details><a class="back" href="#contents">返回目錄</a><h2 id="alerts" tabindex="-1">告警及覆核 <small>3 / 3</small></h2><article><b>ST-003　多份文件寫入後密集要求改名　80 分　待覆核</b><p>S1 #47　2026-12-29 10:00:00.116772　·　python.exe PID 1000　·　T1486</p><p>c:\lab\batch</p><p>+55　同目錄至少八份不同文件寫入後要求改名　<code>[32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47]</code></p><p>+25　同一時窗達十六份文件　<code>[16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47]</code></p><p>證據序號　[16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47]　｜　程序身份 #1</p><p>批量轉檔、同步或備份軟件亦會集中改名。 檢查變更是否獲授權，抽查文件可讀性及備份狀態。改名要求不能證明改名成功或檔案已被加密。</p></article><article><b>ST-003　多份文件寫入後密集要求改名　55 分　待覆核</b><p>S1 #31　2026-12-29 10:00:00.098452　·　python.exe PID 1000　·　T1486</p><p>c:\lab\batch</p><p>+55　同目錄至少八份不同文件寫入後要求改名　<code>[16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31]</code></p><p>證據序號　[16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31]　｜　程序身份 #1</p><p>批量轉檔、同步或備份軟件亦會集中改名。 檢查變更是否獲授權，抽查文件可讀性及備份狀態。改名要求不能證明改名成功或檔案已被加密。</p></article><article><b>ST-007　子程序讀取父程序新寫入的腳本後連線　35 分　待覆核</b><p>S1 #63　2026-12-29 10:00:00.209908　·　python.exe PID 1001　·　T1059</p><p>c:\lab\handoff.py -&gt; 127.0.0.1:51002</p><p>+10　父程序寫入腳本後啟動解譯器　<code>[48,49]</code></p><p>+10　子程序讀取同一路徑　<code>[50]</code></p><p>+5　連線限於本機環回介面　<code>[63]</code></p><p>+5　子程序成功設定登錄值　<code>[58]</code></p><p>+5　子程序發出 DNS 查詢　<code>[62]</code></p><p>證據序號　[48,49,50,58,62,63]　｜　程序身份 #49</p><p>測試框架、安裝精靈和開發工具可能產生臨時腳本並連接本機服務。 查核父程序用途、腳本路徑、相關機碼與連線。讀取腳本本身不能證明已執行或具有惡意。</p></article><a class="back" href="#contents">返回目錄</a><h2 id="evidence" tabindex="-1">告警及情報證據 <small>53 / 53</small></h2><div class="dataTable" tabindex="0" role="region" aria-label="告警及情報證據"><table><thead><tr><th>階段</th><th>#</th><th>時間</th><th>程序</th><th>PID</th><th>操作</th><th>目標</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>2026-12-29 10:00:00.000000</td><td>python.exe</td><td>1000</td><td>process_present</td><td>python.exe</td></tr><tr><td>2</td><td>3</td><td>2026-12-29 10:00:00.007100</td><td>sample-client.exe</td><td>3200</td><td>etw_udp_send</td><td>UDP 192.0.2.10:52010 ↔ 198.51.100.53:53</td></tr><tr><td>3</td><td>1</td><td>2026-12-29 10:00:00.007500</td><td></td><td>—</td><td>packet</td><td>UDP 192.0.2.10:52010 → 198.51.100.53:53 sentinel.test</td></tr><tr><td>2</td><td>4</td><td>2026-12-29 10:00:00.015300</td><td>sample-client.exe</td><td>3200</td><td>etw_udp_receive</td><td>UDP 192.0.2.10:52010 ↔ 198.51.100.53:53</td></tr><tr><td>2</td><td>5</td><td>2026-12-29 10:00:00.026000</td><td>sample-client.exe</td><td>3200</td><td>etw_tcp_connect</td><td>TCP 192.0.2.10:51010 ↔ 198.51.100.53:53</td></tr><tr><td>3</td><td>6</td><td>2026-12-29 10:00:00.045000</td><td></td><td>—</td><td>packet</td><td>TCP 192.0.2.10:51010 → 198.51.100.53:53 sentinel.test</td></tr><tr><td>1</td><td>2</td><td>2026-12-29 10:00:00.064159</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\control\example-00.txt</td></tr><tr><td>1</td><td>3</td><td>2026-12-29 10:00:00.064659</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\control\example-00.txt</td></tr><tr><td>1</td><td>16</td><td>2026-12-29 10:00:00.079444</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-00.txt</td></tr><tr><td>1</td><td>17</td><td>2026-12-29 10:00:00.079937</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-00.txt</td></tr><tr><td>1</td><td>18</td><td>2026-12-29 10:00:00.082046</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-01.txt</td></tr><tr><td>1</td><td>19</td><td>2026-12-29 10:00:00.082632</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-01.txt</td></tr><tr><td>1</td><td>20</td><td>2026-12-29 10:00:00.084329</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-02.txt</td></tr><tr><td>1</td><td>21</td><td>2026-12-29 10:00:00.085002</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-02.txt</td></tr><tr><td>1</td><td>22</td><td>2026-12-29 10:00:00.086838</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-03.txt</td></tr><tr><td>1</td><td>23</td><td>2026-12-29 10:00:00.087524</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-03.txt</td></tr><tr><td>1</td><td>24</td><td>2026-12-29 10:00:00.089267</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-04.txt</td></tr><tr><td>1</td><td>25</td><td>2026-12-29 10:00:00.089931</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-04.txt</td></tr><tr><td>1</td><td>26</td><td>2026-12-29 10:00:00.092023</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-05.txt</td></tr><tr><td>1</td><td>27</td><td>2026-12-29 10:00:00.092736</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-05.txt</td></tr><tr><td>1</td><td>28</td><td>2026-12-29 10:00:00.094980</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-06.txt</td></tr><tr><td>1</td><td>29</td><td>2026-12-29 10:00:00.095733</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-06.txt</td></tr><tr><td>1</td><td>30</td><td>2026-12-29 10:00:00.097792</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-07.txt</td></tr><tr><td>1</td><td>31</td><td>2026-12-29 10:00:00.098452</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-07.txt</td></tr><tr><td>1</td><td>32</td><td>2026-12-29 10:00:00.100536</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-08.txt</td></tr><tr><td>1</td><td>33</td><td>2026-12-29 10:00:00.101195</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-08.txt</td></tr><tr><td>1</td><td>34</td><td>2026-12-29 10:00:00.103172</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-09.txt</td></tr><tr><td>1</td><td>35</td><td>2026-12-29 10:00:00.103790</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-09.txt</td></tr><tr><td>1</td><td>36</td><td>2026-12-29 10:00:00.105512</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-10.txt</td></tr><tr><td>1</td><td>37</td><td>2026-12-29 10:00:00.105993</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-10.txt</td></tr><tr><td>1</td><td>38</td><td>2026-12-29 10:00:00.107377</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-11.txt</td></tr><tr><td>1</td><td>39</td><td>2026-12-29 10:00:00.107892</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-11.txt</td></tr><tr><td>1</td><td>40</td><td>2026-12-29 10:00:00.109250</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-12.txt</td></tr><tr><td>1</td><td>41</td><td>2026-12-29 10:00:00.109764</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-12.txt</td></tr><tr><td>1</td><td>42</td><td>2026-12-29 10:00:00.111198</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-13.txt</td></tr><tr><td>1</td><td>43</td><td>2026-12-29 10:00:00.111647</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-13.txt</td></tr><tr><td>1</td><td>44</td><td>2026-12-29 10:00:00.113878</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-14.txt</td></tr><tr><td>1</td><td>45</td><td>2026-12-29 10:00:00.114474</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-14.txt</td></tr><tr><td>1</td><td>46</td><td>2026-12-29 10:00:00.116215</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-15.txt</td></tr><tr><td>1</td><td>47</td><td>2026-12-29 10:00:00.116772</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-15.txt</td></tr><tr><td>1</td><td>48</td><td>2026-12-29 10:00:00.119044</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\handoff.py</td></tr><tr><td>1</td><td>49</td><td>2026-12-29 10:00:00.120548</td><td>python.exe</td><td>1001</td><td>process_start</td><td>python.exe</td></tr><tr><td>1</td><td>50</td><td>2026-12-29 10:00:00.195971</td><td>python.exe</td><td>1001</td><td>file_read</td><td>C:\Lab\handoff.py</td></tr><tr><td>1</td><td>58</td><td>2026-12-29 10:00:00.198857</td><td>python.exe</td><td>1001</td><td>registry_set_value</td><td>HKCU\Software\SentinelTraceLab TestLabel</td></tr><tr><td>2</td><td>6</td><td>2026-12-29 10:00:00.204600</td><td>sample-client.exe</td><td>3200</td><td>etw_udp_send</td><td>UDP 192.0.2.10:52011 ↔ 198.51.100.53:53</td></tr><tr><td>3</td><td>14</td><td>2026-12-29 10:00:00.205000</td><td></td><td>—</td><td>packet</td><td>UDP 192.0.2.10:52011 → 198.51.100.53:53 sentinel.test</td></tr><tr><td>1</td><td>62</td><td>2026-12-29 10:00:00.205280</td><td>python.exe</td><td>1001</td><td>etw_dns_query</td><td>localhost</td></tr><tr><td>1</td><td>63</td><td>2026-12-29 10:00:00.209908</td><td>python.exe</td><td>1001</td><td>etw_tcp_connect</td><td>TCP 127.0.0.1:51001 ↔ 127.0.0.1:51002</td></tr><tr><td>2</td><td>7</td><td>2026-12-29 10:00:00.212800</td><td>sample-client.exe</td><td>3200</td><td>etw_udp_receive</td><td>UDP 192.0.2.10:52011 ↔ 198.51.100.53:53</td></tr><tr><td>2</td><td>8</td><td>2026-12-29 10:00:00.223500</td><td>sample-client.exe</td><td>3200</td><td>etw_tcp_connect</td><td>TCP 192.0.2.10:51011 ↔ 198.51.100.53:53</td></tr><tr><td>3</td><td>19</td><td>2026-12-29 10:00:00.242500</td><td></td><td>—</td><td>packet</td><td>TCP 192.0.2.10:51011 → 198.51.100.53:53 sentinel.test</td></tr><tr><td>3</td><td>27</td><td>2026-12-29 10:00:00.402500</td><td></td><td>—</td><td>packet</td><td>UDP 192.0.2.10:52012 → 198.51.100.53:53 sentinel.test</td></tr><tr><td>3</td><td>32</td><td>2026-12-29 10:00:00.440000</td><td></td><td>—</td><td>packet</td><td>TCP 192.0.2.10:51012 → 198.51.100.53:53 sentinel.test</td></tr></tbody></table></div><a class="back" href="#contents">返回目錄</a><h2 id="related" tabindex="-1">跨工作階段線索 <small>3 / 3</small></h2><div class="dataTable" tabindex="0" role="region" aria-label="跨工作階段線索"><table><thead><tr><th>欄位</th><th>值</th><th>不同來源</th><th>命中</th><th>各階段首項證據</th></tr></thead><tbody><tr><td>endpoint</td><td>tcp 198.51.100.53:53</td><td>2</td><td>36</td><td>S2 #5, S3 #3</td></tr><tr><td>dns</td><td>sentinel.test</td><td>2</td><td>13</td><td>S2 #2, S3 #1</td></tr><tr><td>endpoint</td><td>udp 198.51.100.53:53</td><td>2</td><td>12</td><td>S2 #3, S3 #1</td></tr></tbody></table></div><a class="back" href="#contents">返回目錄</a><h2 id="pairs" tabindex="-1">封包與程序配對 <small>39 / 39</small></h2><div class="dataTable" tabindex="0" role="region" aria-label="封包與程序配對"><table><thead><tr><th>階段</th><th>#</th><th>協定及端點</th><th>狀態</th><th>依據</th><th>觀察方式</th><th>候選程序</th><th>PID</th><th>證據階段</th><th>事件</th><th>差距 µs</th></tr></thead><tbody><tr><td>3</td><td>1</td><td>UDP 192.0.2.10:52010 → 198.51.100.53:53 sentinel.test</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>3</td><td>-400</td></tr><tr><td>3</td><td>2</td><td>UDP 198.51.100.53:53 → 192.0.2.10:52010 sentinel.test</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>4</td><td>300</td></tr><tr><td>3</td><td>3</td><td>TCP 192.0.2.10:51010 → 198.51.100.53:53</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>5</td><td>3500</td></tr><tr><td>3</td><td>4</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51010</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>5</td><td>-4000</td></tr><tr><td>3</td><td>5</td><td>TCP 192.0.2.10:51010 → 198.51.100.53:53</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>5</td><td>-11500</td></tr><tr><td>3</td><td>6</td><td>TCP 192.0.2.10:51010 → 198.51.100.53:53 sentinel.test</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>5</td><td>-19000</td></tr><tr><td>3</td><td>7</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51010</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>5</td><td>-26500</td></tr><tr><td>3</td><td>8</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51010 sentinel.test</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>5</td><td>-34000</td></tr><tr><td>3</td><td>9</td><td>TCP 192.0.2.10:51010 → 198.51.100.53:53</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>5</td><td>-41500</td></tr><tr><td>3</td><td>10</td><td>TCP 192.0.2.10:51010 → 198.51.100.53:53</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>5</td><td>-49000</td></tr><tr><td>3</td><td>11</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51010</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>5</td><td>-56500</td></tr><tr><td>3</td><td>12</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51010</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>5</td><td>-64000</td></tr><tr><td>3</td><td>13</td><td>TCP 192.0.2.10:51010 → 198.51.100.53:53</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>5</td><td>-171500</td></tr><tr><td>3</td><td>14</td><td>UDP 192.0.2.10:52011 → 198.51.100.53:53 sentinel.test</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>6</td><td>-400</td></tr><tr><td>3</td><td>15</td><td>UDP 198.51.100.53:53 → 192.0.2.10:52011 sentinel.test</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>7</td><td>300</td></tr><tr><td>3</td><td>16</td><td>TCP 192.0.2.10:51011 → 198.51.100.53:53</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>8</td><td>3500</td></tr><tr><td>3</td><td>17</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51011</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>8</td><td>-4000</td></tr><tr><td>3</td><td>18</td><td>TCP 192.0.2.10:51011 → 198.51.100.53:53</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>8</td><td>-11500</td></tr><tr><td>3</td><td>19</td><td>TCP 192.0.2.10:51011 → 198.51.100.53:53 sentinel.test</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>8</td><td>-19000</td></tr><tr><td>3</td><td>20</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51011</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>8</td><td>-26500</td></tr><tr><td>3</td><td>21</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51011 sentinel.test</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>8</td><td>-34000</td></tr><tr><td>3</td><td>22</td><td>TCP 192.0.2.10:51011 → 198.51.100.53:53</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>8</td><td>-41500</td></tr><tr><td>3</td><td>23</td><td>TCP 192.0.2.10:51011 → 198.51.100.53:53</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>8</td><td>-49000</td></tr><tr><td>3</td><td>24</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51011</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>8</td><td>-56500</td></tr><tr><td>3</td><td>25</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51011</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>8</td><td>-64000</td></tr><tr><td>3</td><td>26</td><td>TCP 192.0.2.10:51011 → 198.51.100.53:53</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>8</td><td>-171500</td></tr><tr><td>3</td><td>27</td><td>UDP 192.0.2.10:52012 → 198.51.100.53:53 sentinel.test</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>9</td><td>-400</td></tr><tr><td>3</td><td>28</td><td>UDP 198.51.100.53:53 → 192.0.2.10:52012 sentinel.test</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>10</td><td>300</td></tr><tr><td>3</td><td>29</td><td>TCP 192.0.2.10:51012 → 198.51.100.53:53</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>11</td><td>3500</td></tr><tr><td>3</td><td>30</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51012</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>11</td><td>-4000</td></tr><tr><td>3</td><td>31</td><td>TCP 192.0.2.10:51012 → 198.51.100.53:53</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>11</td><td>-11500</td></tr><tr><td>3</td><td>32</td><td>TCP 192.0.2.10:51012 → 198.51.100.53:53 sentinel.test</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>11</td><td>-19000</td></tr><tr><td>3</td><td>33</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51012</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>11</td><td>-26500</td></tr><tr><td>3</td><td>34</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51012 sentinel.test</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>11</td><td>-34000</td></tr><tr><td>3</td><td>35</td><td>TCP 192.0.2.10:51012 → 198.51.100.53:53</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>11</td><td>-41500</td></tr><tr><td>3</td><td>36</td><td>TCP 192.0.2.10:51012 → 198.51.100.53:53</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>11</td><td>-49000</td></tr><tr><td>3</td><td>37</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51012</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>11</td><td>-56500</td></tr><tr><td>3</td><td>38</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51012</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>11</td><td>-64000</td></tr><tr><td>3</td><td>39</td><td>TCP 192.0.2.10:51012 → 198.51.100.53:53</td><td>matched</td><td>exact_flow</td><td>timeline_etw</td><td>sample-client.exe</td><td>3200</td><td>2</td><td>11</td><td>-171500</td></tr></tbody></table></div><p>以協定、完整雙向端點及時間比對。TCP ETW ±2 秒，已核實 TCP 快照 ±500 毫秒，UDP ETW 另核對方向及 ±250 毫秒。差距為事件時間減封包時間。matched 代表單一候選，ambiguous 代表有歧義，unmatched 代表證據不足。未選取的階段不會顯示程序身份。重複名稱無法確認為同一程序。</p><a class="back" href="#contents">返回目錄</a><h2 id="timeline" tabindex="-1">事件時間線 <small>114 / 114</small></h2><div class="dataTable" tabindex="0" role="region" aria-label="事件時間線"><table><thead><tr><th>階段</th><th>#</th><th>時間</th><th>程序</th><th>PID</th><th>操作</th><th>目標</th></tr></thead><tbody><tr><td>1</td><td>1</td><td>2026-12-29 10:00:00.000000</td><td>python.exe</td><td>1000</td><td>process_present</td><td>python.exe</td></tr><tr><td>2</td><td>1</td><td>2026-12-29 10:00:00.000000</td><td>sample-client.exe</td><td>3200</td><td>process_present</td><td>sample-client.exe</td></tr><tr><td>2</td><td>2</td><td>2026-12-29 10:00:00.005500</td><td>sample-client.exe</td><td>3200</td><td>etw_dns_query</td><td>SENTINEL.test.</td></tr><tr><td>2</td><td>3</td><td>2026-12-29 10:00:00.007100</td><td>sample-client.exe</td><td>3200</td><td>etw_udp_send</td><td>UDP 192.0.2.10:52010 ↔ 198.51.100.53:53</td></tr><tr><td>3</td><td>1</td><td>2026-12-29 10:00:00.007500</td><td></td><td>—</td><td>packet</td><td>UDP 192.0.2.10:52010 → 198.51.100.53:53 sentinel.test</td></tr><tr><td>3</td><td>2</td><td>2026-12-29 10:00:00.015000</td><td></td><td>—</td><td>packet</td><td>UDP 198.51.100.53:53 → 192.0.2.10:52010 sentinel.test</td></tr><tr><td>2</td><td>4</td><td>2026-12-29 10:00:00.015300</td><td>sample-client.exe</td><td>3200</td><td>etw_udp_receive</td><td>UDP 192.0.2.10:52010 ↔ 198.51.100.53:53</td></tr><tr><td>3</td><td>3</td><td>2026-12-29 10:00:00.022500</td><td></td><td>—</td><td>packet</td><td>TCP 192.0.2.10:51010 → 198.51.100.53:53</td></tr><tr><td>2</td><td>5</td><td>2026-12-29 10:00:00.026000</td><td>sample-client.exe</td><td>3200</td><td>etw_tcp_connect</td><td>TCP 192.0.2.10:51010 ↔ 198.51.100.53:53</td></tr><tr><td>3</td><td>4</td><td>2026-12-29 10:00:00.030000</td><td></td><td>—</td><td>packet</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51010</td></tr><tr><td>3</td><td>5</td><td>2026-12-29 10:00:00.037500</td><td></td><td>—</td><td>packet</td><td>TCP 192.0.2.10:51010 → 198.51.100.53:53</td></tr><tr><td>3</td><td>6</td><td>2026-12-29 10:00:00.045000</td><td></td><td>—</td><td>packet</td><td>TCP 192.0.2.10:51010 → 198.51.100.53:53 sentinel.test</td></tr><tr><td>3</td><td>7</td><td>2026-12-29 10:00:00.052500</td><td></td><td>—</td><td>packet</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51010</td></tr><tr><td>3</td><td>8</td><td>2026-12-29 10:00:00.060000</td><td></td><td>—</td><td>packet</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51010 sentinel.test</td></tr><tr><td>1</td><td>2</td><td>2026-12-29 10:00:00.064159</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\control\example-00.txt</td></tr><tr><td>1</td><td>3</td><td>2026-12-29 10:00:00.064659</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\control\example-00.txt</td></tr><tr><td>1</td><td>4</td><td>2026-12-29 10:00:00.066405</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\control\example-01.txt</td></tr><tr><td>1</td><td>5</td><td>2026-12-29 10:00:00.066891</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\control\example-01.txt</td></tr><tr><td>3</td><td>9</td><td>2026-12-29 10:00:00.067500</td><td></td><td>—</td><td>packet</td><td>TCP 192.0.2.10:51010 → 198.51.100.53:53</td></tr><tr><td>1</td><td>6</td><td>2026-12-29 10:00:00.068420</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\control\example-02.txt</td></tr><tr><td>1</td><td>7</td><td>2026-12-29 10:00:00.068900</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\control\example-02.txt</td></tr><tr><td>1</td><td>8</td><td>2026-12-29 10:00:00.070609</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\control\example-03.txt</td></tr><tr><td>1</td><td>9</td><td>2026-12-29 10:00:00.071085</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\control\example-03.txt</td></tr><tr><td>1</td><td>10</td><td>2026-12-29 10:00:00.072632</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\control\example-04.txt</td></tr><tr><td>1</td><td>11</td><td>2026-12-29 10:00:00.073171</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\control\example-04.txt</td></tr><tr><td>1</td><td>12</td><td>2026-12-29 10:00:00.074774</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\control\example-05.txt</td></tr><tr><td>3</td><td>10</td><td>2026-12-29 10:00:00.075000</td><td></td><td>—</td><td>packet</td><td>TCP 192.0.2.10:51010 → 198.51.100.53:53</td></tr><tr><td>1</td><td>13</td><td>2026-12-29 10:00:00.075270</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\control\example-05.txt</td></tr><tr><td>1</td><td>14</td><td>2026-12-29 10:00:00.076973</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\control\example-06.txt</td></tr><tr><td>1</td><td>15</td><td>2026-12-29 10:00:00.077478</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\control\example-06.txt</td></tr><tr><td>1</td><td>16</td><td>2026-12-29 10:00:00.079444</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-00.txt</td></tr><tr><td>1</td><td>17</td><td>2026-12-29 10:00:00.079937</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-00.txt</td></tr><tr><td>1</td><td>18</td><td>2026-12-29 10:00:00.082046</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-01.txt</td></tr><tr><td>3</td><td>11</td><td>2026-12-29 10:00:00.082500</td><td></td><td>—</td><td>packet</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51010</td></tr><tr><td>1</td><td>19</td><td>2026-12-29 10:00:00.082632</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-01.txt</td></tr><tr><td>1</td><td>20</td><td>2026-12-29 10:00:00.084329</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-02.txt</td></tr><tr><td>1</td><td>21</td><td>2026-12-29 10:00:00.085002</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-02.txt</td></tr><tr><td>1</td><td>22</td><td>2026-12-29 10:00:00.086838</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-03.txt</td></tr><tr><td>1</td><td>23</td><td>2026-12-29 10:00:00.087524</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-03.txt</td></tr><tr><td>1</td><td>24</td><td>2026-12-29 10:00:00.089267</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-04.txt</td></tr><tr><td>1</td><td>25</td><td>2026-12-29 10:00:00.089931</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-04.txt</td></tr><tr><td>3</td><td>12</td><td>2026-12-29 10:00:00.090000</td><td></td><td>—</td><td>packet</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51010</td></tr><tr><td>1</td><td>26</td><td>2026-12-29 10:00:00.092023</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-05.txt</td></tr><tr><td>1</td><td>27</td><td>2026-12-29 10:00:00.092736</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-05.txt</td></tr><tr><td>1</td><td>28</td><td>2026-12-29 10:00:00.094980</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-06.txt</td></tr><tr><td>1</td><td>29</td><td>2026-12-29 10:00:00.095733</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-06.txt</td></tr><tr><td>1</td><td>30</td><td>2026-12-29 10:00:00.097792</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-07.txt</td></tr><tr><td>1</td><td>31</td><td>2026-12-29 10:00:00.098452</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-07.txt</td></tr><tr><td>1</td><td>32</td><td>2026-12-29 10:00:00.100536</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-08.txt</td></tr><tr><td>1</td><td>33</td><td>2026-12-29 10:00:00.101195</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-08.txt</td></tr><tr><td>1</td><td>34</td><td>2026-12-29 10:00:00.103172</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-09.txt</td></tr><tr><td>1</td><td>35</td><td>2026-12-29 10:00:00.103790</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-09.txt</td></tr><tr><td>1</td><td>36</td><td>2026-12-29 10:00:00.105512</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-10.txt</td></tr><tr><td>1</td><td>37</td><td>2026-12-29 10:00:00.105993</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-10.txt</td></tr><tr><td>1</td><td>38</td><td>2026-12-29 10:00:00.107377</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-11.txt</td></tr><tr><td>1</td><td>39</td><td>2026-12-29 10:00:00.107892</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-11.txt</td></tr><tr><td>1</td><td>40</td><td>2026-12-29 10:00:00.109250</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-12.txt</td></tr><tr><td>1</td><td>41</td><td>2026-12-29 10:00:00.109764</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-12.txt</td></tr><tr><td>1</td><td>42</td><td>2026-12-29 10:00:00.111198</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-13.txt</td></tr><tr><td>1</td><td>43</td><td>2026-12-29 10:00:00.111647</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-13.txt</td></tr><tr><td>1</td><td>44</td><td>2026-12-29 10:00:00.113878</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-14.txt</td></tr><tr><td>1</td><td>45</td><td>2026-12-29 10:00:00.114474</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-14.txt</td></tr><tr><td>1</td><td>46</td><td>2026-12-29 10:00:00.116215</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\batch\example-15.txt</td></tr><tr><td>1</td><td>47</td><td>2026-12-29 10:00:00.116772</td><td>python.exe</td><td>1000</td><td>file_rename_request</td><td>C:\Lab\batch\example-15.txt</td></tr><tr><td>1</td><td>48</td><td>2026-12-29 10:00:00.119044</td><td>python.exe</td><td>1000</td><td>file_write</td><td>C:\Lab\handoff.py</td></tr><tr><td>1</td><td>49</td><td>2026-12-29 10:00:00.120548</td><td>python.exe</td><td>1001</td><td>process_start</td><td>python.exe</td></tr><tr><td>1</td><td>50</td><td>2026-12-29 10:00:00.195971</td><td>python.exe</td><td>1001</td><td>file_read</td><td>C:\Lab\handoff.py</td></tr><tr><td>1</td><td>51</td><td>2026-12-29 10:00:00.196173</td><td>python.exe</td><td>1001</td><td>file_create</td><td>C:\Lab\child.txt</td></tr><tr><td>1</td><td>52</td><td>2026-12-29 10:00:00.196278</td><td>python.exe</td><td>1001</td><td>file_write</td><td>C:\Lab\child.txt</td></tr><tr><td>1</td><td>53</td><td>2026-12-29 10:00:00.197238</td><td>python.exe</td><td>1001</td><td>file_read</td><td>C:\Lab\child.txt</td></tr><tr><td>1</td><td>54</td><td>2026-12-29 10:00:00.197480</td><td>python.exe</td><td>1001</td><td>file_rename_request</td><td>C:\Lab\child.txt</td></tr><tr><td>1</td><td>55</td><td>2026-12-29 10:00:00.197487</td><td>python.exe</td><td>1001</td><td>file_rename</td><td>C:\Lab\child.renamed</td></tr><tr><td>3</td><td>13</td><td>2026-12-29 10:00:00.197500</td><td></td><td>—</td><td>packet</td><td>TCP 192.0.2.10:51010 → 198.51.100.53:53</td></tr><tr><td>1</td><td>56</td><td>2026-12-29 10:00:00.198592</td><td>python.exe</td><td>1001</td><td>file_delete</td><td>C:\Lab\child.renamed</td></tr><tr><td>1</td><td>57</td><td>2026-12-29 10:00:00.198770</td><td>python.exe</td><td>1001</td><td>registry_create</td><td>HKCU\Software\SentinelTraceLab</td></tr><tr><td>1</td><td>58</td><td>2026-12-29 10:00:00.198857</td><td>python.exe</td><td>1001</td><td>registry_set_value</td><td>HKCU\Software\SentinelTraceLab TestLabel</td></tr><tr><td>1</td><td>59</td><td>2026-12-29 10:00:00.198866</td><td>python.exe</td><td>1001</td><td>registry_query_value</td><td>HKCU\Software\SentinelTraceLab TestLabel</td></tr><tr><td>1</td><td>60</td><td>2026-12-29 10:00:00.198905</td><td>python.exe</td><td>1001</td><td>registry_delete_value</td><td>HKCU\Software\SentinelTraceLab TestLabel</td></tr><tr><td>1</td><td>61</td><td>2026-12-29 10:00:00.198956</td><td>python.exe</td><td>1001</td><td>registry_delete</td><td>HKCU\Software\SentinelTraceLab</td></tr><tr><td>2</td><td>6</td><td>2026-12-29 10:00:00.204600</td><td>sample-client.exe</td><td>3200</td><td>etw_udp_send</td><td>UDP 192.0.2.10:52011 ↔ 198.51.100.53:53</td></tr><tr><td>3</td><td>14</td><td>2026-12-29 10:00:00.205000</td><td></td><td>—</td><td>packet</td><td>UDP 192.0.2.10:52011 → 198.51.100.53:53 sentinel.test</td></tr><tr><td>1</td><td>62</td><td>2026-12-29 10:00:00.205280</td><td>python.exe</td><td>1001</td><td>etw_dns_query</td><td>localhost</td></tr><tr><td>1</td><td>63</td><td>2026-12-29 10:00:00.209908</td><td>python.exe</td><td>1001</td><td>etw_tcp_connect</td><td>TCP 127.0.0.1:51001 ↔ 127.0.0.1:51002</td></tr><tr><td>3</td><td>15</td><td>2026-12-29 10:00:00.212500</td><td></td><td>—</td><td>packet</td><td>UDP 198.51.100.53:53 → 192.0.2.10:52011 sentinel.test</td></tr><tr><td>2</td><td>7</td><td>2026-12-29 10:00:00.212800</td><td>sample-client.exe</td><td>3200</td><td>etw_udp_receive</td><td>UDP 192.0.2.10:52011 ↔ 198.51.100.53:53</td></tr><tr><td>3</td><td>16</td><td>2026-12-29 10:00:00.220000</td><td></td><td>—</td><td>packet</td><td>TCP 192.0.2.10:51011 → 198.51.100.53:53</td></tr><tr><td>2</td><td>8</td><td>2026-12-29 10:00:00.223500</td><td>sample-client.exe</td><td>3200</td><td>etw_tcp_connect</td><td>TCP 192.0.2.10:51011 ↔ 198.51.100.53:53</td></tr><tr><td>3</td><td>17</td><td>2026-12-29 10:00:00.227500</td><td></td><td>—</td><td>packet</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51011</td></tr><tr><td>3</td><td>18</td><td>2026-12-29 10:00:00.235000</td><td></td><td>—</td><td>packet</td><td>TCP 192.0.2.10:51011 → 198.51.100.53:53</td></tr><tr><td>3</td><td>19</td><td>2026-12-29 10:00:00.242500</td><td></td><td>—</td><td>packet</td><td>TCP 192.0.2.10:51011 → 198.51.100.53:53 sentinel.test</td></tr><tr><td>3</td><td>20</td><td>2026-12-29 10:00:00.250000</td><td></td><td>—</td><td>packet</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51011</td></tr><tr><td>3</td><td>21</td><td>2026-12-29 10:00:00.257500</td><td></td><td>—</td><td>packet</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51011 sentinel.test</td></tr><tr><td>3</td><td>22</td><td>2026-12-29 10:00:00.265000</td><td></td><td>—</td><td>packet</td><td>TCP 192.0.2.10:51011 → 198.51.100.53:53</td></tr><tr><td>3</td><td>23</td><td>2026-12-29 10:00:00.272500</td><td></td><td>—</td><td>packet</td><td>TCP 192.0.2.10:51011 → 198.51.100.53:53</td></tr><tr><td>3</td><td>24</td><td>2026-12-29 10:00:00.280000</td><td></td><td>—</td><td>packet</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51011</td></tr><tr><td>3</td><td>25</td><td>2026-12-29 10:00:00.287500</td><td></td><td>—</td><td>packet</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51011</td></tr><tr><td>3</td><td>26</td><td>2026-12-29 10:00:00.395000</td><td></td><td>—</td><td>packet</td><td>TCP 192.0.2.10:51011 → 198.51.100.53:53</td></tr><tr><td>2</td><td>9</td><td>2026-12-29 10:00:00.402100</td><td>sample-client.exe</td><td>3200</td><td>etw_udp_send</td><td>UDP 192.0.2.10:52012 ↔ 198.51.100.53:53</td></tr><tr><td>3</td><td>27</td><td>2026-12-29 10:00:00.402500</td><td></td><td>—</td><td>packet</td><td>UDP 192.0.2.10:52012 → 198.51.100.53:53 sentinel.test</td></tr><tr><td>3</td><td>28</td><td>2026-12-29 10:00:00.410000</td><td></td><td>—</td><td>packet</td><td>UDP 198.51.100.53:53 → 192.0.2.10:52012 sentinel.test</td></tr><tr><td>2</td><td>10</td><td>2026-12-29 10:00:00.410300</td><td>sample-client.exe</td><td>3200</td><td>etw_udp_receive</td><td>UDP 192.0.2.10:52012 ↔ 198.51.100.53:53</td></tr><tr><td>3</td><td>29</td><td>2026-12-29 10:00:00.417500</td><td></td><td>—</td><td>packet</td><td>TCP 192.0.2.10:51012 → 198.51.100.53:53</td></tr><tr><td>2</td><td>11</td><td>2026-12-29 10:00:00.421000</td><td>sample-client.exe</td><td>3200</td><td>etw_tcp_connect</td><td>TCP 192.0.2.10:51012 ↔ 198.51.100.53:53</td></tr><tr><td>3</td><td>30</td><td>2026-12-29 10:00:00.425000</td><td></td><td>—</td><td>packet</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51012</td></tr><tr><td>3</td><td>31</td><td>2026-12-29 10:00:00.432500</td><td></td><td>—</td><td>packet</td><td>TCP 192.0.2.10:51012 → 198.51.100.53:53</td></tr><tr><td>3</td><td>32</td><td>2026-12-29 10:00:00.440000</td><td></td><td>—</td><td>packet</td><td>TCP 192.0.2.10:51012 → 198.51.100.53:53 sentinel.test</td></tr><tr><td>3</td><td>33</td><td>2026-12-29 10:00:00.447500</td><td></td><td>—</td><td>packet</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51012</td></tr><tr><td>3</td><td>34</td><td>2026-12-29 10:00:00.455000</td><td></td><td>—</td><td>packet</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51012 sentinel.test</td></tr><tr><td>3</td><td>35</td><td>2026-12-29 10:00:00.462500</td><td></td><td>—</td><td>packet</td><td>TCP 192.0.2.10:51012 → 198.51.100.53:53</td></tr><tr><td>3</td><td>36</td><td>2026-12-29 10:00:00.470000</td><td></td><td>—</td><td>packet</td><td>TCP 192.0.2.10:51012 → 198.51.100.53:53</td></tr><tr><td>3</td><td>37</td><td>2026-12-29 10:00:00.477500</td><td></td><td>—</td><td>packet</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51012</td></tr><tr><td>3</td><td>38</td><td>2026-12-29 10:00:00.485000</td><td></td><td>—</td><td>packet</td><td>TCP 198.51.100.53:53 → 192.0.2.10:51012</td></tr><tr><td>3</td><td>39</td><td>2026-12-29 10:00:00.592500</td><td></td><td>—</td><td>packet</td><td>TCP 192.0.2.10:51012 → 198.51.100.53:53</td></tr><tr><td>1</td><td>64</td><td>2026-12-29 10:00:01.777202</td><td>python.exe</td><td>1001</td><td>process_exit</td><td>python.exe</td></tr></tbody></table></div><a class="back" href="#contents">返回目錄</a><footer>告警依狀態及分數排列，最多 100 項。其餘依時間列出首 150 項事件、250 個封包，線索按不同來源數列首 100 項。目標摘要最長 512 字，程序名稱最長 256 字。請以工作階段 ID 及序號在本機查閱原始資料。</footer></body></html>

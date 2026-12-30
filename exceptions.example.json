@@ -1,0 +1,14 @@
+{
+  "version": 1,
+  "entries": [
+    {
+      "id": "expired-example",
+      "rule_id": "ST-003",
+      "image": "convert.exe",
+      "target": "c:\\lab\\demo",
+      "max_score": 55,
+      "expires_unix_s": 1,
+      "reason": "已過期的格式範例，僅供參考"
+    }
+  ]
+}

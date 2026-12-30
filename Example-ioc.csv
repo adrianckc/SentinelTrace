@@ -1,0 +1,5 @@
+id,kind,value,source,confidence,level,enabled,include_subdomains,expires_unix_s,note
+CSV-DNS,domain,sentinel.test,SentinelTrace Lab,100,low,true,true,,教學網域及子網域
+CSV-CLIENT,ip,192.0.2.10,SentinelTrace Lab,100,informational,true,false,,教學用戶端
+CSV-IMAGE,image,sample-client.exe,SentinelTrace Lab,100,low,true,false,,教學程序
+CSV-KEY,registry,HKCU\Software\SentinelTraceLab,SentinelTrace Lab,100,low,true,false,,教學機碼

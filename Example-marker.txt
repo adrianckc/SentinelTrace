@@ -1,0 +1,2 @@
+SENTINELTRACE-V07-HARMLESS-MARKER
+This inert fixture only checks local YARA matching.

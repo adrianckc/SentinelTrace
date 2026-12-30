@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<evaluation>
+  <qa_pair>
+    <question>Across all bundled recordings, how many original events are there after excluding control records and alert rows?</question>
+    <answer>114</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Of the active alerts in the bundled data, which ATT&amp;CK technique does the highest score map to? Return only its technique ID.</question>
+    <answer>T1486</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Find the alert involving a parent handing a script to its child. What original event sequence triggered it?</question>
+    <answer>63</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Find the lowest-scoring active alert and follow its verified actor reference. What is the actor process ID?</question>
+    <answer>1001</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>How many unique evidence sequences are shared by both active alerts with the same rule ID, excluding actor-only references?</question>
+    <answer>16</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Which process image is linked to the most recent matched packet in the packet recording? Give its filename.</question>
+    <answer>sample-client.exe</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Which DNS indicator recurs across the packet session and the timeline that supplies its process links?</question>
+    <answer>sentinel.test</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Across all distinct sample recordings, how many observations support the most frequently recurring endpoint?</question>
+    <answer>36</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Using the supplied intelligence pack on all recordings, how many hits belong to the single most frequent non-Sigma group?</question>
+    <answer>48</answer>
+  </qa_pair>
+  <qa_pair>
+    <question>Run the bundled pack across every session. How many rule evaluations remained unknown even though all packets were decoded?</question>
+    <answer>15</answer>
+  </qa_pair>
+</evaluation>

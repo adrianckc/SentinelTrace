@@ -1,0 +1,38 @@
+#securityBar{display:flex;align-items:center;gap:16px;justify-content:space-between;font-size:13px;color:#255662;flex:none;background:#eff7f7;border:1px solid #d3e7e7;border-radius:7px;padding:7px 12px 7px 16px}
+#securityBar[data-state=plain],#securityBar[data-state=error]{background:#fff7e9;color:#895114;border-color:#f4deba}
+#securityBar button{font-size:12.5px;min-height:28px;flex:none;padding:4px 12px}
+#linkSecurity{min-height:calc(100% - 54px);grid-template-columns:minmax(335px,43%) minmax(0,1fr)}
+#vaultState{flex:none}
+#shareQuickStop{font-size:12px;padding:2px 9px;min-height:24px;color:#875113;border:1px solid #edc27c;background:#fff5e5;white-space:nowrap}
+#shareSelection{font-weight:400;padding:3px 8px;min-height:26px;font-size:12px}
+#mcpDesktop{margin-top:13px}
+#shareSetup{margin-top:9px}
+#shareHint{font-size:13px}
+.vaultLocation{margin-top:17px;display:grid;gap:5px}
+#vaultPath{overflow-wrap:anywhere;user-select:text;font-size:12.5px;line-height:1.6;color:#203e53}
+.secDivider{margin-top:26px;border-top:1px solid var(--edge);padding-top:22px}
+#linkSecurity .check{align-items:flex-start;display:flex;gap:8px;font-size:13px;line-height:1.55;margin-top:15px;font-weight:400}
+#linkSecurity .check input{margin-top:3px;flex:none}
+#linkSecurity .linkActions{margin-top:18px}
+#linkSecurity .linkReceipt{overflow-wrap:anywhere;align-items:flex-start;line-height:1.6}
+.prefFields{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:19px 18px;margin-top:17px}
+.prefFields label,#secureForm label{display:grid;gap:7px;font-weight:600;font-size:13px;min-width:0}
+.prefFields input,.prefFields select,#secureForm input{width:100%;min-width:0;font-weight:400;min-height:38px}
+#secureDialog{width:min(451px,90vw);padding:24px 26px}
+#secureForm label{margin:14px 0 6px}
+#secureIntro{font-size:14px;margin:14px 0;overflow-wrap:anywhere}
+#secureError{color:#a63540;font-size:13px}
+#secureForm .dialogFoot{margin:19px 0 0}
+#secureForm .caption{margin:9px 0;color:var(--muted);font-size:12.5px}
+#linkSecurity [aria-busy=true]{cursor:progress}
+#securityReceipt.loading::before{content:'';width:13px;height:13px;border-radius:50%;border:2px solid #bddbd8;border-top-color:var(--accent);animation:stBusy .85s linear infinite;flex:none;margin-top:2px}
+@keyframes stBusy{to{transform:rotate(360deg)}}
+@media(prefers-reduced-motion:reduce){#securityReceipt.loading::before{animation:none}}
+@media(max-width:1100px){#linkTabs button{padding:4px 9px}#layoutHint{display:none}#linkSecurity .linkActions button{padding:6px 9px;font-size:12.5px}.prefFields{gap:13px 10px}}
+@media(max-height:670px){#linkSecurity{min-height:calc(100% - 48px)}.secDivider{padding-top:14px;margin-top:17px}#linkSecurity .linkActions{margin-top:12px}.vaultLocation{margin-top:10px}}
+@media(max-width:960px){#linkSecurity{grid-template-columns:minmax(309px,44%) minmax(0,1fr)}#linkSecurity .linkSettings,#linkSecurity .linkOutput{padding:15px}#linkSecurity .linkActions{gap:6px}.prefFields{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+#storageCheck .caption{margin-left:10px}
+#portableReceipt{color:#146054}
+#portableReceipt.linkFail{color:#a63540}
+@media(max-width:1050px){#storageCheck .caption{display:block;margin:6px 0}}

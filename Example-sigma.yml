@@ -1,0 +1,17 @@
+title: 本機測試程序查詢 localhost
+id: a12d1783-fe6d-48b3-899a-d4c06e8cc201
+status: test
+author: SentinelTrace Lab
+logsource:
+  product: windows
+  category: dns_query
+detection:
+  query:
+    QueryName: localhost
+    QueryType:
+      - 1
+      - 28
+  condition: query
+falsepositives:
+  - 一般環回測試
+level: low

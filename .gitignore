@@ -1,0 +1,14 @@
+/target/
+/dist/
+/Data/
+*.jsonl
+/.local/
+*.pcapng
+!Example.pcapng
+*.pcap
+__pycache__/
+*.sqlite*
+*.db
+*.db-*
+
+*.stsettings

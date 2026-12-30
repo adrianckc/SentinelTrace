@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="zh-HK">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SentinelTrace Desktop</title>
+<link rel="stylesheet" href="app.css">
+<link rel="stylesheet" href="history.css">
+<link rel="stylesheet" href="reputation.css">
+<link rel="stylesheet" href="intel.css">
+<link rel="stylesheet" href="integrations.css">
+<link rel="stylesheet" href="protection.css">
+</head>
+<body>
+<aside id="rail">
+  <div class="brand"><svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true" fill="none"><path d="M16 2 29 7v10q0 8-13 15Q3 25 3 17V7Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M6 17h6l3-7 3 13 3-6h5" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><strong>SentinelTrace</strong></div>
+  <div class="group">監察</div>
+  <nav id="nav" aria-label="主要功能">
+    <button data-page="overview" data-icon="dashboard" title="總覽"><span>總覽</span></button>
+    <button data-page="events" data-icon="list" title="事件檢視器"><span>事件檢視器</span></button>
+    <button data-page="packets" data-icon="packet" title="封包分析"><span>封包分析</span></button>
+    <button data-page="processes" data-icon="tree" title="程序樹"><span>程序樹</span></button>
+    <button data-page="alerts" data-icon="shield" title="告警中心"><span>告警中心</span><b id="alertBadge" aria-hidden="true" hidden></b></button>
+    <button data-page="reputation" data-icon="shieldCheck" title="程序信譽"><span>程序信譽</span><b id="profileBadge" hidden></b></button>
+    <button data-page="intelligence" data-icon="radar" title="威脅情報"><span>威脅情報</span><b id="intelBadge" hidden></b></button>
+    <button data-page="history" data-icon="database" title="歷史調查"><span>歷史調查</span></button>
+  </nav>
+  <div class="group">設定</div>
+  <nav aria-label="規則及整合設定">
+    <button data-page="rules" data-icon="book" title="偵測規則"><span>偵測規則</span></button>
+    <button data-page="integrations" data-icon="plug" title="整合設定"><span>整合設定</span><b id="linkBadge" hidden>通知</b></button>
+    <button id="policies" data-icon="shieldCheck" title="誤報例外"><span>誤報例外</span><b id="policyBadge" hidden>已載入</b></button>
+  </nav>
+  <div class="railEnd">
+    <button id="sample" data-icon="sample" title="實測示例"><span>實測示例</span></button>
+    <button id="help" data-icon="help" title="使用說明"><span>使用說明</span></button>
+    <div class="version"><i></i><span>本機分析</span><small id="version">v1.1.0</small></div>
+  </div>
+</aside>
+<main>
+  <header>
+    <h1 id="heading">總覽</h1>
+    <div class="session"><span class="tag" id="state">載入中</span><span id="source"></span></div>
+    <div class="actions">
+      <button id="open" data-icon="folder" title="開啟記錄 (Ctrl+O)">開啟</button>
+      <button id="save" data-icon="export" title="另存完整記錄 (Ctrl+S)">匯出</button>
+      <button id="pause" data-icon="pause" hidden>暫停畫面</button>
+      <button id="start" class="primary" data-icon="play">開始監察</button>
+      <button id="stop" class="danger" data-icon="stop" hidden>停止</button>
+    </div>
+  </header>
+  <div id="notice" role="status" hidden></div>
+  <div id="overview" class="page">
+    <div class="metrics" id="metrics"></div>
+    <div class="charts">
+      <section class="activity">
+        <div class="sectionTitle"><h2 id="activityTitle">事件活動</h2>
+          <div class="switch"><button id="byTime">時間</button><button id="byOrder">序號</button></div>
+        </div>
+        <div id="chart"></div>
+        <div id="chartCaption" class="caption"></div>
+      </section>
+      <section class="distribution">
+        <div class="sectionTitle"><h2 id="distTitle">事件分佈</h2></div>
+        <div class="donutRow"><div id="donut"></div><div id="legend"></div></div>
+      </section>
+    </div>
+    <div class="reports">
+      <section><div class="sectionTitle"><h2 id="mainReportTitle">優先覆核</h2><button id="allAlerts" class="text" data-after="arrow">告警中心</button></div><div id="topAlerts"></div></section>
+      <section><div class="sectionTitle"><h2 id="rightReportTitle">活躍程序</h2><button id="allProcesses" class="text" data-after="arrow">程序樹</button></div><div id="topProcesses"></div></section>
+    </div>
+  </div>
+  <div id="explorer" class="page" hidden>
+    <section id="packetStart" hidden></section>
+    <div id="lens" hidden><button id="backFromLens" class="text" data-icon="back"></button><strong id="lensTitle"></strong><button id="resetLens" class="text" data-icon="x">取消範圍</button></div>
+    <div class="bar">
+      <div class="search"><span data-icon="search"></span><input type="search" id="query" aria-label="顯示篩選器" placeholder="搜尋事件，或輸入 pid == 1001 && (dns || tcp)" autocomplete="off" spellcheck="false" maxlength="1200"><kbd>Ctrl F</kbd></div>
+      <button id="addFilter" data-icon="filter">條件</button>
+      <button id="filterHelp" data-icon="help" class="iconBtn" title="篩選語法" aria-label="篩選語法"></button>
+      <button id="bookmarkOnly" data-icon="pin" class="iconBtn" title="只看標記" aria-label="只看標記"></button>
+      <button id="follow" data-icon="tail" title="自動跟到最新事件">跟隨最新</button>
+      <button id="saveFilter" data-icon="export" hidden>匯出所示封包</button>
+    </div>
+    <div id="queryError" role="alert" hidden></div>
+    <div id="facets" class="tabs"></div>
+    <div id="gridArea">
+      <div id="grid" tabindex="0" role="grid" aria-label="記錄列表"><div id="columns" role="row"></div><div id="rows"></div></div>
+      <div id="splitter" title="拖曳調整詳情高度" role="separator"></div>
+      <section id="inspector" aria-label="所選記錄詳情">
+        <div class="sectionTitle"><h2 id="detailTitle">詳細資料</h2><div class="actions" id="detailTools"></div></div>
+        <div id="detail"></div>
+      </section>
+    </div>
+  </div>
+  <div id="processes" class="page" hidden>
+    <div class="bar"><div class="search"><span data-icon="search"></span><input id="procSearch" type="search" placeholder="程序名稱或 PID" aria-label="搜尋程序"></div><span id="procCount" class="caption"></span></div>
+    <div class="twoPane"><section id="tree" aria-label="已觀察程序"></section><article id="processDetail"></article></div>
+  </div>
+  <div id="alerts" class="page" hidden>
+    <div class="bar">
+      <div class="search"><span data-icon="search"></span><input id="alertSearch" type="search" placeholder="規則、ATT&CK、程序或目標" aria-label="搜尋告警"></div>
+      <select id="alertState" aria-label="告警狀態"><option value="all">全部狀態</option><option value="active">待覆核</option><option value="suppressed">已抑制</option></select>
+      <select id="level" aria-label="風險等級"><option value="all">全部風險</option><option value="critical">嚴重</option><option value="high">高</option><option value="medium">中</option><option value="low">低</option></select>
+      <span class="caption" id="alertCount"></span>
+      <button id="intelAlerts" class="text" hidden></button>
+    </div>
+    <button id="reviewAlert" class="text" hidden></button>
+    <div class="twoPane"><section id="queue" aria-label="告警清單"></section><article id="alertDetail" aria-label="告警證據"></article></div>
+  </div>
+  <div id="rules" class="page" hidden><div class="twoPane"><section id="ruleList"></section><article id="ruleDetail"></article></div></div>
+  <div id="intelligence" class="page" hidden>
+    <div id="intelTop">
+      <div class="switch" id="intelTabs" aria-label="情報功能">
+        <button data-it="now">本次命中</button><button data-it="past">歷史比對</button>
+        <button data-it="ioc">IOC 清單</button><button data-it="sigma">Sigma 規則</button>
+      </div>
+      <div class="actionRow">
+        <button id="intelImport" data-icon="folder">載入</button>
+        <button id="intelSave" data-icon="export">另存情報包</button>
+        <button id="intelAdd" class="primary" data-icon="code">新增規則</button>
+      </div>
+    </div>
+    <div id="intelPackBar">
+      <button id="intelPack" class="text" title="檢視情報包及完整雜湊"></button>
+      <span class="caption" id="intelStatus" role="status"></span>
+      <button id="intelRerun" class="text" data-icon="refresh">重新比對</button>
+      <button id="intelExport" class="text" data-icon="export">匯出命中</button>
+    </div>
+    <section id="intelWorkspace">
+      <div id="intelLeft">
+        <div class="itSearch">
+          <div class="search"><span data-icon="search"></span><input type="search" id="intelQuery" placeholder="名稱、來源、指標或編號" aria-label="搜尋情報"></div>
+          <div class="itLine"><span id="intelCount" class="caption"></span><select id="intelFilter" aria-label="篩選情報"></select></div>
+        </div>
+        <div id="intelList" aria-label="情報清單"></div>
+      </div>
+      <div id="intelDetail" aria-label="命中依據及情報內容"></div>
+    </section>
+    <section id="intelStart" hidden></section>
+  </div>
+  <div id="reputation" class="page" hidden>
+    <div class="repNav">
+      <div class="switch" id="repTabs" aria-label="信譽分析範圍">
+        <button data-rep="check">單次檢查</button><button data-rep="current">本次監察</button>
+        <button data-rep="profiles">已存分析</button><button data-rep="baselines">基線樣本</button>
+      </div>
+      <div class="actionRow"><span id="repBusy" role="status" class="caption" hidden>正在分析…</span>
+        <button id="manageYara" data-icon="code">YARA 規則</button>
+      </div>
+    </div>
+    <section id="repCheck">
+      <div class="stack"><label for="expectedHash">核對 SHA-256 <span class="caption">（選填）</span></label>
+        <input type="text" id="expectedHash" maxlength="128" autocomplete="off" spellcheck="false" placeholder="輸入可信來源提供的 64 位十六進制雜湊"></div>
+      <button data-icon="file" id="inspectFile">選擇檔案</button><button class="primary" data-icon="process" id="inspectPid">選擇程序</button>
+    </section>
+    <div id="repFilter" hidden>
+      <input type="search" id="hashQuery" aria-label="按 SHA-256 篩選" maxlength="128" placeholder="完整 SHA-256，留空顯示全部" autocomplete="off" spellcheck="false">
+      <button id="repSearch" data-icon="search">搜尋</button>
+      <span id="repRange" class="caption"></span>
+      <button id="repPrev" data-icon="back" class="iconBtn" title="上一頁" aria-label="上一頁"></button>
+      <button id="repNext" data-icon="arrow" class="iconBtn" title="下一頁" aria-label="下一頁"></button>
+    </div>
+    <div id="repBody"></div>
+  </div>
+  <div id="history" class="page" hidden>
+    <div id="securityBar"><span id="securityNote"></span><button id="securityShortcut"></button></div>
+    <div id="historyBar">
+      <div class="actionRow"><span class="dbIcon" data-icon="database"></span><div class="stack"><h2>本機歷史庫</h2><span class="caption ellip" id="databaseName"></span></div></div>
+      <div class="actions">
+        <button id="verifyDb" data-icon="shieldCheck" title="檢查 SQLite、外鍵及封存記錄雜湊">核對完整性</button>
+        <button id="archive" data-icon="database">存入目前記錄</button>
+        <button id="report" class="primary" data-icon="export">匯出調查報告</button>
+      </div>
+    </div>
+    <section id="historyMetrics"></section>
+    <div class="historyNav">
+      <div class="switch" id="historyTabs">
+        <button data-tab="sessions" data-icon="clock">工作階段</button>
+        <button data-tab="search" data-icon="search">歷史搜尋</button>
+        <button data-tab="related" data-icon="network">跨階段關聯</button>
+      </div>
+      <span id="historySelection" class="caption"></span>
+        <button class="text" id="intelHistory" data-icon="radar" hidden>情報比對</button>
+      <button id="clearSelection" class="text" hidden>取消選取</button>
+      <button id="historyRefresh" class="iconBtn" data-icon="refresh" aria-label="重新整理歷史庫" title="重新整理"></button>
+    </div>
+    <form id="hSearch" hidden autocomplete="off">
+      <div class="bar">
+        <div class="search"><span data-icon="search"></span><input type="search" id="hq" placeholder="程序、操作、路徑、IP、網域或規則" aria-label="歷史關鍵字" maxlength="512"></div>
+        <select id="hCategory" aria-label="事件類別">
+          <option value="">全部類別</option><option value="process">程序</option><option value="network">網絡</option><option value="dns">DNS</option>
+          <option value="file">檔案</option><option value="registry">登錄檔</option><option value="packet">封包</option><option value="alert">告警</option>
+        </select>
+        <input type="number" id="hPid" min="0" max="4294967295" placeholder="PID" aria-label="程序 PID">
+        <input type="number" id="hPort" min="1" max="65535" placeholder="端口" aria-label="端口">
+        <button id="hMore" type="button" data-icon="filter">條件</button>
+        <button id="hGo" type="submit" class="primary">搜尋</button>
+        <button id="hClear" type="button" class="text">重設</button>
+      </div>
+      <div id="extraFilters" hidden>
+        <label>階段 ID<input type="number" id="hSession" min="1" max="9007199254740991" placeholder="全部"></label>
+        <label>由 (HKT)<input type="datetime-local" id="hFrom"></label>
+        <label>至 (HKT)<input type="datetime-local" id="hUntil"></label>
+        <label>協定<select id="hProto"><option value="">全部</option><option>TCP</option><option>UDP</option></select></label>
+        <label>配對<select id="hPair"><option value="">全部</option><option value="matched">單一候選</option><option value="ambiguous">有歧義</option><option value="unmatched">未配對</option></select></label>
+        <label>告警最低分<input type="number" id="hScore" min="0" max="100" placeholder="不限"></label>
+        <label>告警狀態<select id="hDisposition"><option value="">全部</option><option value="active">待覆核</option><option value="suppressed">已抑制</option></select></label>
+      </div>
+    </form>
+    <div class="bar" id="hRelated" hidden>
+      <select id="hKind" aria-label="關聯欄位"><option value="">全部欄位</option><option value="dns">DNS 網域</option><option value="endpoint">網絡端點</option><option value="file">檔案路徑</option><option value="registry">機碼</option><option value="rule">規則及目標</option><option value="image">程序名稱</option></select>
+      <p class="caption">只列出至少兩份不同來源的相同欄位。相同名稱無法證明是同一程序，亦不能確認因果關係。</p>
+    </div>
+    <div id="historyScope" hidden></div>
+    <section id="historyTable" aria-label="歷史調查結果"></section>
+    <div id="historyFoot">
+      <span id="historyRange" class="caption"></span>
+      <span id="historyBusy" role="status" hidden>處理中…</span>
+      <div class="actionRow"><button id="historyPrev" data-icon="back">上一頁</button><button id="historyNext" data-after="arrow">下一頁</button></div>
+    </div>
+  </div>
+  <div id="integrations" class="page" hidden>
+    <div class="linkTop">
+      <div class="switch" id="linkTabs" role="group" aria-label="整合功能">
+        <button data-link-tab="mcp" data-icon="code">MCP 伺服器</button>
+        <button data-link-tab="hook" data-icon="network">Webhook</button>
+        <button data-link-tab="security" data-icon="shieldCheck">資料保護</button>
+        <button data-link-tab="storage" data-icon="folder">資料位置</button>
+      </div>
+      <span class="caption" id="layoutHint"></span>
+    </div>
+    <section class="linkGrid" id="linkMcp">
+      <div class="linkSettings">
+        <div class="sectionTitle"><h2>連接 AI 客戶端</h2><span class="tag linkTag">唯讀 · stdio</span></div>
+        <p>由客戶端啟動本機程式。無須開啟網絡端口，亦無法透過工具發起監察或傳送通知。</p>
+        <label for="mcpSource">資料來源</label>
+        <select id="mcpSource">
+          <option value="demo">內置示例 · 3 個工作階段</option>
+          <option value="desktop">桌面限時分享 · Codex MCP</option>
+          <option value="archive">直接讀取 SQLite 歷史庫</option>
+        </select>
+        <div id="mcpDesktop" hidden>
+          <p id="shareHint" class="linkQuote"></p>
+          <button id="shareSetup" data-icon="shieldCheck">前往資料保護</button>
+          <div id="shareFields" hidden>
+            <label for="shareIds">工作階段 ID<button type="button" id="shareSelection">填入歷史勾選</button></label>
+            <input id="shareIds" placeholder="例如 1,2" maxlength="360" spellcheck="false" autocomplete="off">
+            <label class="check"><input id="shareIntel" type="checkbox">允許使用本視窗已載入的情報包比對</label>
+            <p class="linkCaution">僅提供精簡欄位。同一 Windows 帳戶使用這套 CLI 的客戶端可查閱已分享內容，結果可能傳送給模型供應商。</p>
+            <div class="linkActions"><button id="shareStart" class="primary" data-icon="plug">分享 15 分鐘</button><button id="shareStop" hidden>停止分享</button></div>
+          </div>
+        </div>
+        <div id="mcpScope" hidden>
+          <label for="mcpIds">工作階段 ID</label>
+          <input id="mcpIds" placeholder="例如 1,2,3" maxlength="360" spellcheck="false">
+          <p class="caption">最多 20 個 ID，以逗號分隔。先在「歷史調查」核對。</p>
+          <label class="check"><input type="checkbox" id="mcpAll">允許讀取整個資料庫，包括日後新增的記錄</label>
+          <label class="check"><input type="checkbox" id="mcpDetails">包括路徑、程序名稱、網絡端點及文字搜尋</label>
+          <div id="mcpPackRow"><button id="mcpPack" data-icon="folder">選擇情報包</button>
+            <span id="mcpPackName" class="ellip caption">可選</span><button id="mcpRemove" data-icon="x" class="iconBtn" title="移除 MCP 設定中的情報包" aria-label="移除 MCP 設定中的情報包" hidden></button>
+          </div>
+          <p class="linkCaution">客戶端可能將工具結果傳送至模型供應商。請先確認資料可供分享。</p>
+        </div>
+        <div id="mcpDemoNote">
+          <h3>可試問 AI</h3>
+          <p class="linkQuote">找出分數最高的告警，列出觸發規則、原始事件序號及可能誤報的原因。</p>
+          <p class="caption">示例只在記憶體運行，附有情報包及完整欄位。</p>
+        </div>
+      </div>
+      <div class="linkOutput">
+        <div class="sectionTitle"><h2>客戶端設定</h2><div class="switch">
+          <button id="mcpJson">JSON</button><button id="mcpToml">Codex TOML</button>
+        </div></div>
+        <pre id="mcpConfig" class="linkCode" tabindex="0" aria-label="MCP 設定內容"></pre>
+        <div class="linkFoot"><span class="caption" id="mcpInfo"></span><button id="mcpCopy" class="primary" data-icon="copy">複製設定</button></div>
+        <h3>可用工具</h3>
+        <div class="linkTools" id="mcpTools"></div>
+      </div>
+    </section>
+    <section class="linkGrid" id="linkHook" hidden>
+      <div class="linkSettings">
+        <div class="sectionTitle"><h2>接收端</h2><span class="tag" id="hookState">未設定</span></div>
+        <p id="hookOrigin">設定只在此視窗保留。關閉程式後自動清除。</p>
+        <label for="hookUrl">Webhook URL</label>
+        <input id="hookUrl" type="password" autocomplete="off" spellcheck="false" maxlength="4096" placeholder="https://…">
+        <p class="caption">使用 HTTPS。本機測試可用 http://127.0.0.1 或 [::1]。</p>
+        <label for="hookSecret">簽署密鑰 <span class="caption">可選 · HMAC-SHA256</span></label>
+        <input id="hookSecret" type="password" autocomplete="new-password" spellcheck="false" maxlength="400" placeholder="至少 16 bytes，或 whsec_…">
+        <label for="hookMode">即時監察完成後</label>
+        <select id="hookMode">
+          <option value="off">不自動傳送 · 只限手動</option>
+          <option value="matches">有有效告警或 IOC / Sigma 命中時傳送</option>
+          <option value="always">每次正常完成後傳送</option>
+        </select>
+        <p class="caption" id="hookPolicy">載入檔案、歷史記錄或示例均不會自動傳送。</p>
+        <div class="linkActions">
+          <button id="hookApply" class="primary" data-icon="check">套用設定</button>
+          <button id="hookTest">傳送測試</button><button id="hookOff">清除設定</button>
+        </div>
+      </div>
+      <div class="linkOutput">
+        <div class="sectionTitle"><h2>目前工作階段</h2><span class="tag">POST · JSON</span></div>
+        <p>摘要只包括計數、最高分、內置規則編號及收集限制。測試只傳送合成訊息。</p>
+        <div class="linkPreview">
+          <div id="hookEmpty"></div>
+          <pre id="hookPayload" class="linkCode" tabindex="0" aria-label="Webhook 摘要預覽" hidden></pre>
+        </div>
+        <div class="linkFoot"><button id="hookPreview" data-icon="code">預覽摘要</button>
+          <button id="hookSend" data-icon="arrow" class="primary">傳送此摘要</button></div>
+        <div class="linkReceipt" role="status" id="hookReceipt">尚未傳送</div>
+      </div>
+    </section>
+    <section id="linkSecurity" class="linkGrid" hidden>
+      <div class="linkSettings">
+        <div class="sectionTitle"><h2>歷史庫加密</h2><span id="vaultState" class="tag"></span></div>
+        <p id="vaultHint"></p>
+        <div class="vaultLocation"><span class="caption">目前歷史庫</span><div id="vaultPath" class="mono"></div></div>
+        <p id="plainWarning" class="linkCaution" hidden>舊庫仍是明文。請核對新庫後，另行妥善保管舊檔。</p>
+        <div class="linkActions">
+          <button id="vaultPrimary" class="primary" data-icon="shieldCheck">建立加密庫</button>
+          <button id="vaultRecover" data-icon="folder" hidden>從備份還原</button>
+          <button id="vaultSnapshot" data-icon="export" hidden>備份歷史庫</button>
+        </div>
+        <div class="secDivider">
+          <h2>設定備份及還原</h2>
+          <p>以獨立密碼保護目前表單的偏好。可選擇包含本視窗的偵測設定。</p>
+          <label class="check"><input type="checkbox" id="includeRules">包括已載入的情報包、YARA 及誤報例外</label>
+          <p class="caption">不包括歷史庫、網址、密碼、密鑰及 Codex 設定。</p>
+          <div class="linkActions">
+            <button id="backupSettings" data-icon="export">備份設定</button>
+            <button id="restoreSettings" data-icon="folder">還原設定</button>
+          </div>
+        </div>
+      </div>
+      <div class="linkOutput">
+        <div class="sectionTitle"><h2>使用偏好</h2><span class="caption" id="prefState"></span></div>
+        <p>只在按下儲存或確認還原後寫入。下次啟動會沿用偏好，監察及通知仍需手動開啟。</p>
+        <form id="prefForm" autocomplete="off">
+          <div class="prefFields">
+            <label>開啟程式時<select id="prefStartup"><option value="demo">顯示內置示例</option><option value="empty">空白工作區</option></select></label>
+            <label>預設監察模式<select id="prefCapture"><option value="auto">跟隨目前分頁</option><option value="basic">程序及網絡</option><option value="timeline">完整時間線</option><option value="packet">封包擷取</option></select></label>
+            <label>監察時間（秒）<input id="prefSeconds" type="number" min="1" max="300" step="1" required></label>
+            <label>額外 DNS 端口<input id="prefDns" type="number" min="1" max="65535" step="1" placeholder="不加設"></label>
+            <label>MCP 設定格式<select id="prefFormat"><option value="json">JSON</option><option value="toml">Codex TOML</option></select></label>
+          </div>
+          <label class="check"><input type="checkbox" id="prefInspect">監察指定程序前檢查簽署、SHA-256 及 YARA</label>
+          <div class="linkActions">
+            <button type="submit" id="savePreferences" class="primary" data-icon="check">儲存偏好</button>
+            <button type="button" id="resetPreferences">填入預設值</button>
+            <button type="button" id="undoPreferences" hidden>復原上次還原</button>
+          </div>
+        </form>
+        <p id="prefWarning" class="linkCaution" hidden></p>
+        <div class="linkReceipt" role="status" id="securityReceipt"></div>
+      </div>
+    </section>
+    <section id="linkStorage" hidden>
+      <div class="sectionTitle"><h2 id="storageTitle"></h2><span class="tag" id="storageMode"></span></div>
+      <p id="storageIntro"></p>
+      <dl id="storagePaths"></dl>
+      <div id="storageCheck" hidden>
+        <button id="checkPortable" data-icon="check">檢查便攜版</button>
+        <span class="caption">測試 Data 資料夾讀寫及兩個程式檔案。測試檔會自動移除。</span>
+        <p id="portableReceipt" role="status"></p>
+      </div>
+      <h3>搬移便攜版</h3>
+      <p>先關閉所有 SentinelTrace 視窗及 MCP 客戶端，再複製整個資料夾，包括 Data。重新啟動後，在 MCP 分頁複製新路徑的設定。</p>
+      <p class="linkCaution">歷史庫可能包含原始封包及檔案路徑，請在「資料保護」核對加密狀態。分享程式請使用原裝 ZIP。另行指定的資料庫和匯出檔案要分開保管。</p>
+    </section>
+  </div>
+  <footer>
+    <button id="shareQuickStop" hidden>停止 MCP 分享</button>
+    <button id="health" title="收集及偵測統計" data-icon="pulse">準備中</button>
+    <span id="count"></span><span id="clock"></span><span id="volume"></span><span>HKT <b>UTC+8</b></span>
+  </footer>
+</main>
+<div id="tip" role="tooltip" hidden></div><div id="toast" role="status" hidden></div>
+<div id="menu" hidden></div>
+<dialog id="secureDialog" aria-labelledby="secureTitle">
+  <form id="secureForm" autocomplete="off">
+    <div class="sectionTitle"><h2 id="secureTitle"></h2><button type="button" id="secureClose" class="iconBtn" data-icon="x" aria-label="關閉"></button></div>
+    <p id="secureIntro"></p>
+    <label for="vaultKey">密碼</label>
+    <input type="password" id="vaultKey" autocomplete="new-password" spellcheck="false" maxlength="1024" required>
+    <div id="repeatGroup"><label for="vaultRepeat">再次輸入密碼</label>
+      <input type="password" id="vaultRepeat" autocomplete="new-password" spellcheck="false" maxlength="1024">
+    </div>
+    <p class="caption">至少 12 個字元。請自行妥善保管密碼，遺失後無法重設。</p>
+    <p id="secureError" role="alert" hidden></p>
+    <div class="dialogFoot"><button type="button" id="secureCancel">取消</button><button type="submit" id="secureSubmit" class="primary"></button></div>
+  </form>
+</dialog>
+<dialog id="capture">
+ <form id="captureForm">
+  <div class="sectionTitle"><h2>開始監察</h2><button type="button" data-close class="iconBtn" data-icon="x" aria-label="關閉"></button></div>
+  <div id="modes" class="switch">
+   <button type="button" data-mode="basic" data-icon="pulse">程序及網絡</button>
+   <button type="button" data-mode="timeline" data-icon="list">完整時間線</button>
+   <button type="button" data-mode="packet" data-icon="packet">封包擷取</button>
+  </div>
+  <p id="modeInfo"></p>
+  <div id="processConfig">
+   <div class="sectionTitle"><label for="target">監察程序</label><button type="button" id="refresh" class="text" data-icon="refresh">重新整理</button></div>
+   <input id="target" autocomplete="off" spellcheck="false" placeholder="輸入 PID，或搜尋程序名稱">
+   <div id="candidates"></div>
+   <label class="check" id="allLabel"><input type="checkbox" id="all">監察全部程序及網絡活動</label>
+  </div>
+  <div id="packetConfig" hidden>
+   <label for="iface">本機 IPv4 介面</label><select id="iface"></select>
+   <div class="pair"><div><label for="port">指定端口</label><input id="port" type="number" min="1" max="65535" placeholder="全部端口"></div>
+    <div><label for="peer">對端 IPv4</label><input id="peer" placeholder="所有位址"></div></div>
+   <label for="dnsPort">額外 DNS 端口</label><input id="dnsPort" type="number" min="1" max="65535" placeholder="預設 53 及 5353">
+   <label class="check"><input type="checkbox" id="pairProcess">同步觀察指定 PID，完成後自動配對封包</label>
+   <p class="caption" id="pairTip" hidden>只用指定程序的網絡 ETW 作比對。封包收集範圍仍由介面、對端及端口決定。</p>
+  </div>
+  <div class="duration"><label for="seconds">監察時間</label><input type="number" id="seconds" min="1" max="300" required value="30"><span>秒　·　1 至 300 秒</span></div>
+  <label class="check" id="inspectLabel"><input type="checkbox" id="inspectImage" checked>開始前檢查指定程序的磁碟檔案、簽署及 YARA，結束後比較行為基線</label>
+  <label class="check"><input type="checkbox" id="persist"><span id="persistHint">本次完成後存入本機歷史庫，包括原始封包</span></label>
+  <div id="hookNotice" class="notice" hidden></div>
+  <div id="captureMsg" class="notice" hidden></div>
+  <div class="dialogFoot"><span id="privilege"></span><button type="button" data-close>取消</button><button id="begin" type="submit" class="primary" data-icon="play">開始</button></div>
+ </form>
+</dialog>
+<dialog id="modal"><div class="sectionTitle"><h2 id="modalTitle"></h2><button data-close class="iconBtn" data-icon="x" aria-label="關閉"></button></div><div id="modalContent"></div></dialog>
+<script src="filter.js"></script>
+<script src="core.js"></script>
+<script src="dashboard.js"></script>
+<script src="explorer.js"></script>
+<script src="packet.js"></script>
+<script src="analysis.js"></script>
+<script src="dialogs.js"></script>
+<script src="history.js"></script>
+<script src="reputation.js"></script>
+<script src="intel.js"></script>
+<script src="integrations.js"></script>
+<script src="protection.js"></script>
+<script src="app.js"></script>
+</body>
+</html>

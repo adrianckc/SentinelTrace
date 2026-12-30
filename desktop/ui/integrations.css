@@ -1,0 +1,93 @@
+#integrations{padding:18px 23px 23px}
+#mcpPackRow{display:flex;align-items:center;gap:9px;min-width:0;margin:16px 0}
+#mcpPackRow button{flex:none}
+#mcpPackName{flex:1}
+#rail #linkBadge{background:#19474e;color:#8ef5df}
+#hookNotice{font-size:12.5px;overflow-wrap:anywhere;background:#e9f6f4;color:#08665b}
+.linkTop,.linkFoot,.linkActions,.linkTools span,.linkReceipt{display:flex;align-items:center;gap:10px}
+.linkTop,.linkFoot{justify-content:space-between}
+.linkTop{margin-bottom:15px}
+#linkTabs{background:#e2eaf1}
+#linkTabs button{min-height:32px;font-size:13px;padding:5px 15px}
+.linkGrid{display:grid;grid-template-columns:clamp(342px,38%,490px) minmax(0,1fr);min-height:calc(100% - 53px)}
+.linkSettings,.linkOutput,#linkStorage{padding:23px 26px;min-width:0}
+.linkSettings{border-right:1px solid var(--edge)}
+.linkOutput{display:flex;flex-direction:column}
+.linkGrid .sectionTitle{margin-bottom:11px}
+.linkGrid p,#linkStorage p{font-size:13.5px;margin:6px 0}
+.linkGrid p.caption{font-size:12.5px;line-height:1.5}
+.linkSettings label:not(.check){display:flex;align-items:baseline;justify-content:space-between;gap:10px;font-weight:600;font-size:13px;margin:20px 0 7px}
+.linkSettings .check{align-items:flex-start;margin:15px 0 0;font-size:13px;font-weight:400;line-height:1.6}
+.linkSettings .check input{flex:none}
+.linkSettings input:not([type=checkbox]),.linkSettings select{width:100%;min-height:38px}
+.linkTag{background:var(--tint);color:#076a5f}
+.linkActions{flex-wrap:wrap;margin-top:21px;gap:8px}
+.linkActions button{font-size:13px;padding:7px 12px}
+.linkQuote,.linkCaution{padding:10px 14px;border-left:3px solid #3ba792;background:#f2f8f7}
+.linkGrid .linkCaution,#linkStorage .linkCaution{background:#fff7e9;color:#895114;border-color:#e4b454;margin-top:19px}
+#mcpDemoNote h3,.linkOutput h3,#linkStorage h3{margin-top:26px}
+.linkCode{background:#f6f9fc;border:1px solid var(--edge);padding:16px 18px;border-radius:7px;color:#21445b;line-height:1.6;font:13px/1.62 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere;user-select:text;overflow:auto;margin:3px 0}
+#mcpConfig{min-height:235px;flex:1}
+.linkCode.linkInvalid{color:#975313}
+.linkFoot{margin-top:13px}
+.linkFoot button{flex:none}
+.linkTools{display:grid;grid-template-columns:repeat(3,1fr);font-size:13px;gap:10px;color:var(--quiet);padding-top:4px}
+.linkTools span{gap:7px}
+.linkTools svg{color:var(--accent)}
+.linkPreview{position:relative;margin:10px 0 0;min-height:255px;flex:1}
+.linkPreview>div,.linkPreview>pre{position:absolute;inset:0;margin:0}
+#hookEmpty{border:1px dashed #c4d4de;border-radius:7px;background:#f9fbfc}
+#hookEmpty svg{color:#508a8c}
+#hookOrigin{overflow-wrap:anywhere}
+.linkReceipt{margin-top:18px;padding:13px 0 0;border-top:1px solid var(--edge);color:var(--muted);font-size:13px;min-height:36px}
+.linkOk{color:#086358}.linkFail{color:#a63540}
+.linkReceipt svg{flex:none}
+#linkStorage{min-height:calc(100% - 53px)}
+#storagePaths{display:grid;grid-template-columns:145px minmax(0,1fr);font-size:13px;margin:20px 0;border-top:1px solid var(--edge)}
+#storagePaths>*{margin:0;padding:15px;border-bottom:1px solid var(--edge);overflow-wrap:anywhere}
+#storagePaths dt{font-weight:600;color:var(--quiet);background:#f5f8fb}
+#storagePaths dd{user-select:text}
+@media(max-width:1240px){
+ .linkSettings,.linkOutput,#linkStorage{padding:17px}
+ .linkTools{grid-template-columns:repeat(2,1fr)}
+ #integrations{padding:14px}
+ #layoutHint{font-size:12px}
+ #linkTabs button{padding:5px 11px}
+}
+@media(max-width:840px){
+ .linkGrid{grid-template-columns:minmax(0,1fr)}
+ .linkSettings{border-right:0;border-bottom:1px solid var(--edge)}
+ #layoutHint{display:none}
+}
+@media(max-height:865px){
+ #rail button{min-height:38px;padding-top:7px;padding-bottom:7px}
+ #rail .group{padding-top:8px;padding-bottom:6px}
+ #rail nav+.group{margin-top:10px}
+ #rail .railEnd{padding-top:10px}
+ #rail .version{padding-top:12px;padding-bottom:12px}
+}
+@media(max-height:740px){
+ #rail button{min-height:33px;padding-top:5px;padding-bottom:5px;margin:1px 0}
+ #rail .brand{min-height:45px;height:52px}
+ #rail .version{padding-top:8px;padding-bottom:8px;margin-top:6px}
+ #rail .group{padding-top:5px;padding-bottom:4px}
+ #rail .railEnd{padding-top:6px}
+ .linkSettings,.linkOutput,#linkStorage{padding:15px 17px}
+ .linkSettings label:not(.check){margin-top:13px}
+ .linkGrid .sectionTitle{margin-bottom:7px}
+ .linkPreview{min-height:210px}
+ .linkCode{font-size:12.5px;line-height:1.5}
+}
+@media(max-height:660px){
+ #integrations{padding-top:9px;padding-bottom:9px}
+ .linkTop{margin-bottom:9px}
+ .linkSettings label:not(.check){margin-top:10px}
+ .linkActions{margin-top:12px}
+ .linkReceipt{margin-top:11px}
+ .linkPreview{min-height:190px}
+ .linkSettings input:not([type=checkbox]),.linkSettings select{min-height:34px;padding-top:5px;padding-bottom:5px}
+ .linkGrid{min-height:calc(100% - 47px)}
+ #rail .group{display:none}
+ #rail nav+ .group{display:block;height:0;overflow:hidden;margin:5px 0;padding:0}
+ #rail button{min-height:31px;margin:1px 0;padding-top:4px;padding-bottom:4px}
+}
