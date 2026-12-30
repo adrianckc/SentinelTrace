@@ -1,6 +1,133 @@
-# SentinelTrace v1.1.0
+# SentinelTrace
 
-**解壓縮後，以一般權限雙擊 `sentineltrace-desktop.exe`。** Windows x64 桌面版提供即時監察、總覽、事件檢視器、封包分析、程序樹、告警中心、七條事件關聯規則、程序信譽、行為基線、本機威脅情報及歷史調查。介面採用香港繁體中文，時間顯示為 HKT。需要 [Microsoft Edge WebView2 Runtime](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution)。工具不會替你安裝驅動、常駐服務或排程，也不會主動阻截連線。
+**[Download / 下載 Portable · Windows x64 · v1.1.0][zip]**　[SHA-256][sha]　[Release notes][release]
+
+[English](#quick-start) · [繁體中文](#快速入門) · [Screenshots / 功能截圖](#screenshots) · [Codex MCP](#codex-mcp) · [Build / 建置](#開發及驗證)
+
+SentinelTrace is a Windows investigation tool written in Rust. See which process wrote a file, what ran next and where it connected. The timeline combines process, file, Registry, DNS and network events. Follow an alert back to the original events or inspect a packet down to its bytes.
+
+SentinelTrace 是用 Rust 編寫的 Windows 調查工具。由一項告警出發，沿時間線追查哪個程序寫入檔案、啟動了甚麼子程序，以及隨後的 DNS 查詢和網絡連線。
+
+![SentinelTrace dashboard with 64 demo events, three alerts and two active processes · 示例總覽](Preview/Dashboard.png)
+
+*Desktop interface in Hong Kong Traditional Chinese · 香港繁體中文介面 · HKT (UTC+8)*
+
+## Quick start
+
+1. **[Download the Windows x64 ZIP][zip]** and compare its SHA-256 with the [published checksum][sha]. The executables are unsigned. The desktop app needs [Microsoft Edge WebView2 Runtime][webview].
+2. **Extract the entire ZIP** into a writable local folder. Keep both executables and `SentinelTrace.portable` together. Launch `sentineltrace-desktop.exe` as a standard user. It opens a demo without starting a capture.
+3. **Investigate an alert.** Open **告警中心** (Alerts), select **ST-007**, then click **查看全部 6 項證據**. Compare the parent’s file write with the child’s read and TCP connection. Click **返回告警中心** to return to the alert.
+4. **Inspect a packet.** Use **開啟** (Open) to load `Example.pcapng`. Filter with `udp && dns`, expand the DNS layer and compare the highlighted bytes. This is a separate synthetic capture.
+
+For an authorized live check, choose **開始監察 → 程序及網絡**, enter a running PID and select a duration. Windows requests elevation for the full timeline and packet capture. Pausing the display keeps collection running. Export or archive the results before closing. To keep a local history, create a SQLCipher vault under **整合設定 → 資料保護** with a unique passphrase of at least 12 characters. Save the passphrase in a password manager.
+
+## 快速入門
+
+1. **[下載 Windows x64 便攜版][zip]**，對照 [SHA-256 校驗清單][sha]。兩個執行檔均未經數碼簽署。桌面版需要 [WebView2 Runtime][webview]。
+2. **完整解壓**到可寫入的本機資料夾。保留兩個執行檔和 `SentinelTrace.portable`，以一般權限開啟 `sentineltrace-desktop.exe`。首次啟動只會顯示示例。
+3. **追查告警**　在「告警中心」選取 **ST-007**，按「查看全部 6 項證據」。先看父程序寫入檔案，再追查子程序讀取檔案及建立 TCP 連線的次序。
+4. **分析封包**　按「開啟」載入另一份合成示例 `Example.pcapng`，輸入 `udp && dns`，展開 DNS 層，對照右方標示的位元組。
+
+要監察獲授權的程序，選「開始監察 → 程序及網絡」，輸入正在執行的 PID 和時長。完整時間線和封包擷取另需確認 UAC。「暫停畫面」期間仍會收集資料，關閉前請先匯出或封存。
+
+<details>
+<summary>Verify the download in PowerShell · 下載後核對雜湊</summary>
+
+Run in the download folder and compare the result with the ZIP entry in [SHA256SUMS][sha]. 在下載資料夾執行以下指令，核對清單內 ZIP 檔的雜湊值。
+
+```powershell
+Get-FileHash .\SentinelTrace-v1.1.0-portable-win-x64.zip -Algorithm SHA256
+```
+
+</details>
+
+## Screenshots
+
+### From alert to evidence · 從告警追查證據
+
+The **ST-007** demo scores **35/100**. Each numbered reference opens an event that contributed to the score. Use the MITRE ATT&CK mapping as an investigation lead.
+
+示例的 **ST-007** 對應 **T1059**。按評分依據旁的序號可查看原始事件。分數用於安排覆核次序，不能單憑分數判定入侵。
+
+![ST-007 evidence, risk contributions and event numbers · 告警及評分依據](Preview/Evidence.png)
+
+### Packet inspection · 封包分析
+
+Select a protocol layer to highlight its bytes. The example below shows a 59-byte DNS query over UDP.
+
+選取封包的協定層，查看對應位元組。下圖選取了 IPv4 標頭，右方標示出 20 個位元組。
+
+![DNS query over UDP with IPv4 header highlighted in the hex view · 封包及原始位元組](Preview/Packets.png)
+
+<details>
+<summary>Event filters and offline reports · 事件篩選及離線報告</summary>
+
+Filter the timeline with `rule == ST-007` to review the six related events. 在事件檢視器輸入同一條件，即可對照六項證據。
+
+![Timeline filtered to the six ST-007 events · 關聯事件時間線](Preview/Events.png)
+
+Archive sessions in **歷史調查** (History), then export HTML or JSON. 在「歷史調查」選取已封存的工作階段，按「匯出調查報告」。分享前請檢查檔案路徑、網域及位址。
+
+![Offline report covering three example sessions · 跨工作階段調查報告](Preview/Report.png)
+
+</details>
+
+## Codex MCP
+
+SentinelTrace provides seven read-only tools over local stdio. Register the **CLI** from the extracted folder. Registration alone grants no access to private sessions.
+
+SentinelTrace 透過本機 stdio 提供七個唯讀工具。請在解壓後的資料夾開啟 PowerShell，使用 **CLI** 登記。登記後仍須另行授權才可讀取私人工作階段。
+
+### 1. Register once · 首次登記
+
+```powershell
+$exe = (Resolve-Path .\sentineltrace.exe).Path
+codex mcp add sentineltrace -- $exe --mcp --desktop
+codex mcp get sentineltrace
+```
+
+**Already registered?** Run only the last command first. If you moved the app, update the existing entry in `~/.codex/config.toml`. The desktop app can generate it under **整合設定 → MCP 伺服器 → Codex TOML**.
+
+**已登記舊版本？** 先執行最後一行核對路徑。搬移後可用「整合設定 → MCP 伺服器 → Codex TOML」產生新設定，取代原有同名區段。以下路徑只作示例，兩種登記方法選其一。
+
+```toml
+[mcp_servers.sentineltrace]
+command = 'C:\Tools\SentinelTrace\sentineltrace.exe'
+args = ["--mcp", "--desktop"]
+```
+
+### 2. Try the demo · 測試示例
+
+Start a new Codex session and try either prompt. 開啟新的 Codex 工作階段，選用以下其中一句。
+
+> Use SentinelTrace with source=demo only. Find alert ST-007 and list its score, MITRE ATT&CK technique and evidence sequence numbers.
+
+> 只用 SentinelTrace 的 source=demo 查詢 ST-007，列出分數、MITRE ATT&CK 技術編號和證據序號。
+
+**Expected result · 預期結果**　35/100 · T1059 · `48, 49, 50, 58, 62, 63`
+
+### 3. Share selected sessions · 限時分享
+
+Use the same portable folder for Codex and the desktop app. Unlock the archive, select **1–20** session IDs in **整合設定 → MCP 伺服器** and confirm. Sharing stops after **15 minutes**, when you lock or close the app, or when you click **停止 MCP 分享**.
+
+請使用同一套便攜版程式。解鎖歷史庫後，在「整合設定 → MCP 伺服器」選擇「桌面限時分享」，核對 **1 至 20 個**工作階段 ID 再確認。分享會在 **15 分鐘**後結束，亦可手動停止、上鎖或關閉視窗。
+
+> **Privacy · 私隱**　Other clients running under the same Windows account may access shared sessions. A client or model service may retain results after sharing stops. 同一 Windows 帳戶下的其他客戶端亦可能讀取分享內容。停止分享不會撤回已交付的資料。 [Integration guide / 整合指南](INTEGRATIONS.md)
+
+## Guides · 使用指南
+
+- [Desktop / 桌面操作](DESKTOP.md) · [Detection rules / 偵測及誤報覆核](DETECTION.md) · [History / 歷史調查](HISTORY.md)
+- [File reputation & YARA / 程序信譽](REPUTATION.md) · [IOC & Sigma / 本機威脅情報](INTELLIGENCE.md)
+- [SQLCipher & backups / 加密及備份](PROTECTION.md) · [Webhooks / 通知](INTEGRATIONS.md) · [Test results / 測試紀錄](VERIFICATION.md) · [Third-party notices / 第三方聲明](Notices/ThirdParty.txt)
+
+**Platform scope**　Live collection and the desktop app run on Windows. Linux support is limited to offline CLI workflows. Review collection gaps before interpreting a result with zero alerts.
+
+[zip]: https://github.com/adrianckc/SentinelTrace/releases/download/v1.1.0/SentinelTrace-v1.1.0-portable-win-x64.zip
+[sha]: https://github.com/adrianckc/SentinelTrace/releases/download/v1.1.0/SHA256SUMS-v1.1.0-portable.txt
+[release]: https://github.com/adrianckc/SentinelTrace/releases/tag/v1.1.0
+[webview]: https://developer.microsoft.com/en-us/microsoft-edge/webview2/
+
+---
 
 ## v1.1 事件檢視及調查快照
 
@@ -265,7 +392,7 @@ python -B tests\viewer_detection.py "$lab\timeline.jsonl" target\release\sentine
 
 如需重做 v0.3 受控測試，可在本機專案根目錄執行 `./tests/run-timeline.ps1 -ExpectedHash (Get-FileHash target/release/sentineltrace.exe).Hash`。此測試要求使用者確認 UAC，建立臨時的 HKCU 測試機碼及檔案，完成後移除測試機碼及臨時資料檔。驗證用 JSONL、程序樹、測試狀態及標記保留在 target 下獨立目錄。tests/viewer.py 使用 Python Playwright 與 Chrome，參數為該目錄的 timeline.jsonl。
 
-本機工作目錄另備有獨立工具鏈。在專案根目錄的新 PowerShell 視窗執行以下兩行即可用上述 Cargo 指令。設定只影響目前視窗。工具鏈及依賴快取位於 .local 內，不隨壓縮包分發。
+以下設定只適用於自行將 Rust 工具鏈及依賴快取放在 `.local` 的開發環境。GitHub 原始碼及便攜版均不附帶這個目錄。使用標準 Cargo 安裝的開發者可略過。
 
 ```powershell
 $env:Path = "$PWD\.local\toolchain\bin;$env:Path"
