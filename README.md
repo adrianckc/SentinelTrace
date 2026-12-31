@@ -1,12 +1,38 @@
 # SentinelTrace
 
-**[Download / 下載 Portable · Windows x64 · v1.1.0][zip]**　[SHA-256][sha]　[Release notes][release]
+[Windows x64 · v1.1.0](#windows-download) · [Quick start](#quick-start) · [快速入門](#快速入門)
 
-[English](#quick-start) · [繁體中文](#快速入門) · [Screenshots / 功能截圖](#screenshots) · [Codex MCP](#codex-mcp) · [Build / 建置](#開發及驗證)
+SentinelTrace is a Windows investigation tool built with Rust. Follow an alert through process, file, Registry, DNS and network events on one timeline.
 
-SentinelTrace is a Windows investigation tool written in Rust. See which process wrote a file, what ran next and where it connected. The timeline combines process, file, Registry, DNS and network events. Follow an alert back to the original events or inspect a packet down to its bytes.
+SentinelTrace 是用 Rust 編寫的 Windows 調查工具。從一項告警出發，在同一條時間線追查程序、檔案、登錄檔、DNS 和網絡活動。
 
-SentinelTrace 是用 Rust 編寫的 Windows 調查工具。由一項告警出發，沿時間線追查哪個程序寫入檔案、啟動了甚麼子程序，以及隨後的 DNS 查詢和網絡連線。
+## ST-007 · Which PID?
+
+In this synthetic case, two processes share the name `python.exe`. Did the one that wrote `handoff.py` also open the TCP connection? Compare the **PID** column in events **48, 50 and 63**.
+
+兩個程序都叫 `python.exe`。寫入檔案和建立 TCP 連線的是同一個程序嗎？試比較第 **48、50、63** 號事件的 **PID**。
+
+**[Six events · 六項事件](Preview/Events.png)** · [Alert · 告警](Preview/Evidence.png)
+
+<details>
+<summary>Check your answer · 查看答案</summary>
+
+**PID 1000** wrote the file (48). **PID 1001** read it (50) and opened the TCP connection (63). The process name alone would have hidden that distinction.
+
+**PID 1000** 寫入檔案（48）。**PID 1001** 讀取檔案（50），然後建立 TCP 連線（63）。單看程序名稱就會混淆兩者。
+
+Star the repository to revisit this exercise. 想日後再練習，可按 Star 收藏這個專案。
+
+</details>
+
+## Windows download
+
+**[Download ZIP · 下載便攜版][zip]** · [SHA-256][sha] · [Release notes][release]
+
+Unsigned binaries · Requires [WebView2][webview] · Starts with synthetic data, no live capture.<br>
+執行檔未經數碼簽署，需要 WebView2。啟動時只顯示合成示例，不會開始擷取。
+
+[Screenshots · 功能截圖](#screenshots) · [Codex MCP](#codex-mcp) · [Build · 建置](#開發及驗證)
 
 ![SentinelTrace dashboard with 64 demo events, three alerts and two active processes · 示例總覽](Preview/Dashboard.png)
 
