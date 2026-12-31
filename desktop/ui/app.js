@@ -1,5 +1,5 @@
 'use strict';
-const pageTitles={overview:'總覽',events:'事件檢視器',packets:'封包分析',processes:'程序樹',alerts:'告警中心',rules:'偵測規則',history:'歷史調查',reputation:'程序信譽',intelligence:'威脅情報',integrations:'整合設定'};
+const pageTitles={overview:T('總覽'),events:T('事件檢視器'),packets:T('封包分析'),processes:T('程序樹'),alerts:T('告警中心'),rules:T('偵測規則'),history:T('歷史調查'),reputation:T('程序信譽'),intelligence:T('威脅情報'),integrations:T('整合設定')};
 let page='overview',policy=null,rules=[],paused=false,waiting=[],pollTimer,renderTimer,pendingPoll=false,lastPaint=0;
 const isExplorer=()=>page==='events'||page==='packets';
 function draw(force=false){
@@ -27,42 +27,42 @@ function go(next){
  for(const b of $$('[data-page]')){
     if(b.dataset.page===page)b.setAttribute('aria-current','page');else b.removeAttribute('aria-current')
  }
- if(!isExplorer()||page==='packets'&&!packetMode())setText('count',num(session.rows.length)+(packetMode()?' 個封包':' 筆事件'));
+ if(!isExplorer()||page==='packets'&&!packetMode())setText('count',num(session.rows.length)+(packetMode()?T(' 個封包'):T(' 筆事件')));
  draw(true)
 }
 function setPolicy(name){
- policy=name;show('policyBadge',!!name);$('policies').title=name?'誤報例外　'+name:'誤報例外'
+ policy=name;show('policyBadge',!!name);$('policies').title=name?T('誤報例外　')+name:T('誤報例外')
 }
 function status(){
  const s=session,m=s.meta,on=busy(),packet=packetMode(),loading=s.offset+waiting.length<m.size;
  const state=m.state,live=m.live,fail=!!m.error,net=s.stats.network_etw||{};
  const loss=[net,s.stats].some(v=>v.events_lost||v.buffers_lost||v.queue_dropped)||s.detect.source_loss;
  const partial=loss||s.detect.coverage_limited||s.header.network_etw===false;
- const text=fail?'未完成':state==='indexing'?'正在整理':paused?'畫面已暫停':state==='stopping'?'停止中':on||loading?
-   (live?(state==='starting'?'準備中':'即時監察'):'正在載入'):m.archive_id?'歷史 S'+m.archive_id:isDemo()?'實測示例':live?'已停止':m.kind==='idle'?'待命':'檔案重播';
+ const text=fail?T('未完成'):state==='indexing'?T('正在整理'):paused?T('畫面已暫停'):state==='stopping'?T('停止中'):on||loading?
+   (live?(state==='starting'?T('準備中'):T('即時監察')):T('正在載入')):m.archive_id?T('歷史 S')+m.archive_id:isDemo()?T('實測示例'):live?T('已停止'):m.kind==='idle'?T('待命'):T('檔案重播');
  setText('state',text);$('state').dataset.mode=fail?'bad':paused?'paused':on?'live':isDemo()?'demo':'';
- setText('source',isDemo()?'已代換識別資料':m.label);$('source').title=m.label;
- $('alertBadge').parentElement.setAttribute('aria-description',s.meta.kind==='timeline'?num(s.alertTotal)+' 項待覆核':'只適用於完整時間線');
+ setText('source',isDemo()?T('已代換識別資料'):m.label);$('source').title=isDemo()?T(m.label):m.label;
+ $('alertBadge').parentElement.setAttribute('aria-description',s.meta.kind==='timeline'?num(s.alertTotal)+T(' 項待覆核'):T('只適用於完整時間線'));
  setText('alertBadge',s.alertTotal);show('alertBadge',s.alertTotal>0);
  show('start',!on);show('stop',on);show('pause',on&&live&&state==='running');
- $('stop').disabled=['stopping','indexing'].includes(state);$('pause').replaceChildren(icon(paused?'play':'pause'),paused?'繼續畫面':'暫停畫面');
+ $('stop').disabled=['stopping','indexing'].includes(state);$('pause').replaceChildren(icon(paused?'play':'pause'),paused?T('繼續畫面'):T('暫停畫面'));
  $('open').disabled=on||loading||!!hist.pending;$('sample').disabled=on||loading||!!hist.pending;$('start').disabled=loading||!!hist.pending;
  $('save').disabled=on||loading||!s.offset;
  reputationStatus();
  intelControls();
- const msg=fail?m.error:m.archive_error||m.inspection_error|| (paused?'畫面已暫停，收集仍在繼續。待顯示 '+num(waiting.length)+' 筆記錄。':
-  loss?'來源報告遺失事件或緩衝區，結果只涵蓋已收集的資料。':
-  s.detect.coverage_limited?'部分事件未能納入關聯分析，請查看收集及偵測統計。':
-  m.note&&live?m.note:state==='starting'&&live&&m.kind!=='basic'?'正在等待 Windows UAC 確認及收集器連線。':'');
- show('notice',!!msg);setText('notice',msg);$('notice').classList.toggle('bad',!!(fail||loss||m.archive_error));
- const healthLabel=fail?'記錄未完成':partial?'收集受限':on?live?'正在收集':'正在讀取':
-   m.kind==='timeline'?'時間線　·　'+(s.detect.ruleset?'規則 v'+s.detect.ruleset:'載入中'):
-   m.kind==='packet'?'已解碼 '+num(s.decoded)+' / '+num(s.rows.length):modeNames[m.kind];
+ const msg=fail?m.error:m.archive_error||m.inspection_error|| (paused?T('畫面已暫停，收集仍在繼續。待顯示 ')+num(waiting.length)+T(' 筆記錄。'):
+  loss?T('來源報告遺失事件或緩衝區，結果只涵蓋已收集的資料。'):
+  s.detect.coverage_limited?T('部分事件未能納入關聯分析，請查看收集及偵測統計。'):
+  m.note&&live?m.note:state==='starting'&&live&&m.kind!=='basic'?T('正在等待 Windows UAC 確認及收集器連線。'):'');
+ show('notice',!!msg);setText('notice',T(msg));$('notice').classList.toggle('bad',!!(fail||loss||m.archive_error));
+ const healthLabel=fail?T('記錄未完成'):partial?T('收集受限'):on?live?T('正在收集'):T('正在讀取'):
+   m.kind==='timeline'?T('時間線　·　')+(s.detect.ruleset?T('規則 v')+s.detect.ruleset:T('載入中')):
+   m.kind==='packet'?T('已解碼 ')+num(s.decoded)+' / '+num(s.rows.length):modeNames[m.kind];
  $('health').replaceChildren(icon(fail||partial?'warning':'pulse',15),healthLabel);
  $('health').classList.toggle('warning',!!(fail||partial));
- setText('volume',bytes(m.bytes||0));setText('clock',live?(m.elapsed/1000).toFixed(1)+' / '+m.duration+' 秒':
+ setText('volume',bytes(m.bytes||0));setText('clock',live?(m.elapsed/1000).toFixed(1)+' / '+m.duration+T(' 秒'):
    s.rows.length?iso(s.low).slice(0,10):'');
- if(!isExplorer()||page==='packets'&&!packet)setText('count',num(s.rows.length)+(packet?' 個封包':' 筆事件'))
+ if(!isExplorer()||page==='packets'&&!packet)setText('count',num(s.rows.length)+(packet?T(' 個封包'):T(' 筆事件')))
 }
 function poll(){
  clearTimeout(pollTimer);if(pendingPoll)return;
@@ -91,12 +91,24 @@ function batch(m){
  if(changed||kindChanged)go(m.kind==='packet'?'packets':m.live?'events':'overview');
  else if(!paused&&(rows.length||lastState!==m.state||finished()))scheduleRender();
  if(scheduled(m))pollTimer=setTimeout(poll,session.offset+waiting.length<m.size?2:180);
- else {historyFinished();integrationFinished(m)}
+ else {historyFinished();integrationFinished(m);restoreDemoNavigation()}
+}
+function restoreDemoNavigation(){
+ const raw=sessionStorage.getItem('demoNavigation');
+ if(!raw)return;
+ sessionStorage.removeItem('demoNavigation');
+ const nav=JSON.parse(raw);
+ if(!isDemo()||nav.id!==session.id||!Object.hasOwn(pageTitles,nav.page))return;
+ const alert=session.alerts.find(a=>a.idx===nav.alertIndex);
+ if(alert)alertIndex=alert.idx;
+ if(nav.page==='events'&&nav.evidence&&alert)evidenceScope(alert,nav.seq);
+ else if(nav.page==='events')explore(null,'',nav.seq);
+ else go(nav.page)
 }
 function scheduled(m){return busy()||session.offset+waiting.length<m.size}
 window.receive=m=>{
  switch(m.type){
-  case 'init':initIntegration(m.integration);securityStatus(m.security,true);rules=m.rules;it.pack=m.intel;showYaraConfig(m.yara);setPolicy(m.policy);setText('version','v'+m.version);setText('databaseName',m.database);poll();break;
+  case 'init':initIntegration(m.integration);securityStatus(m.security,true);rules=m.rules;it.pack=m.intel;showYaraConfig(m.yara);setPolicy(m.policy);setText('version','v'+m.version);$('version').title=m.version;setText('databaseName',m.database);poll();break;
   case 'security_wait':setTimeout(()=>send('security',{action:{op:'poll'}}),70);break;
   case 'security':securityResult(m);break;
   case 'mcp_pack':if(m.path)selectMcpPack(m);break;
@@ -107,11 +119,11 @@ window.receive=m=>{
   case 'policy':setPolicy(m.name);poll();break;
   case 'batch':batch(m);break;
   case 'hex':gotBytes(m);break;
-  case 'info':notify(m.message);break;
-  case 'saved':if(m.full)session.saved=true;notify('已另存 '+m.name);break;
+  case 'info':notify(T(m.message));break;
+  case 'saved':if(m.full)session.saved=true;notify(T('已另存 ')+m.name);break;
   case 'history_wait':setTimeout(()=>send('history_poll'),55);break;
   case 'history':historyResult(m);break;
-  case 'error':if(m.history)historyError(m.message);notify(m.message,true);break
+  case 'error':if(m.history)historyError(T(m.message));notify(T(m.message),true);break
  }
 };
 for(const b of $$('[data-icon]'))b.prepend(icon(b.dataset.icon,b.closest('#rail')?19:16));
@@ -128,8 +140,8 @@ $('pause').onclick=()=>{
 };
 $('help').onclick=help;$('health').onclick=health;$('policies').onclick=policies;
 $('filterHelp').onclick=filterHelp;$('addFilter').onclick=conditions;
-$('packetStart').append(empty('開啟或擷取封包','支援 PCAPNG 和 PCAP。程序及網絡事件沒有原始封包內容。','packet',
- box('actionRow',button('開啟記錄',()=>openFile(true),'','folder'),button('擷取封包',()=>capture('packet'),'primary','play'))));
+$('packetStart').append(empty(T('開啟或擷取封包'),T('支援 PCAPNG 和 PCAP。程序及網絡事件沒有原始封包內容。'),'packet',
+ box('actionRow',button(T('開啟記錄'),()=>openFile(true),'','folder'),button(T('擷取封包'),()=>capture('packet'),'primary','play'))));
 document.addEventListener('keydown',e=>{
  if(e.key==='Escape')show('menu',false);
  if(document.querySelector('dialog[open]')||!e.ctrlKey)return;

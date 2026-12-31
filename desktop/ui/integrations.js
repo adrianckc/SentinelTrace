@@ -2,26 +2,26 @@
 // The web view never performs a network request. Native code constructs all
 // payloads and retains the single-use preview until it is sent or replaced.
 const linkState={config:null,pack:null,tab:'mcp',format:'json',hook:{},serial:0,statusTimer:0,dirty:false,checked:0};
-const hookModes={off:'只限手動',matches:'有命中時通知',always:'完成後通知'};
+const hookModes={off:T('只限手動'),matches:T('有命中時通知'),always:T('完成後通知')};
 function initIntegration(config){
  linkState.config=config;
  const portable=!!config.portable;
  show('storageCheck',portable);
- setText('layoutHint',portable?'便攜模式 · 本機資料':'一般模式 · 本機資料');
- setText('storageTitle',portable?'便攜模式':'一般模式');
- setText('storageMode',portable?'Data 目錄':'自訂或本機目錄');
- setText('storageIntro',portable?'資料位置跟隨程式所在的資料夾。預設歷史庫只在你選擇儲存後建立。':
-  '如要使用便攜模式，請解壓便攜版 ZIP，或使用 --portable 啟動桌面程式。');
+ setText('layoutHint',portable?T('便攜模式 · 本機資料'):T('一般模式 · 本機資料'));
+ setText('storageTitle',portable?T('便攜模式'):T('一般模式'));
+ setText('storageMode',portable?T('Data 目錄'):T('自訂或本機目錄'));
+ setText('storageIntro',portable?T('資料位置跟隨程式所在的資料夾。預設歷史庫只在你選擇儲存後建立。'):
+  T('如要使用便攜模式，請解壓便攜版 ZIP，或使用 --portable 啟動桌面程式。'));
  storagePaths();
- $('hookEmpty').replaceChildren(empty('預覽傳送內容','先核對 JSON，再決定是否傳送。','code'));
+ $('hookEmpty').replaceChildren(empty(T('預覽傳送內容'),T('先核對 JSON，再決定是否傳送。'),'code'));
  selectIntegration('mcp');
  hookAction('status')
 }
 function storagePaths(){
  const config=linkState.config,portable=!!config.portable;
- const paths=[['MCP 執行檔',config.cli],['目前歷史庫',config.database]];
- if(protection.info)paths.push(['本機偏好',protection.info.preferences.path]);
- if(portable)paths.push(['WebView2 資料',config.portable+'\\WebView2']);
+ const paths=[[T('MCP 執行檔'),config.cli],[T('目前歷史庫'),config.database]];
+ if(protection.info)paths.push([T('本機偏好'),protection.info.preferences.path]);
+ if(portable)paths.push([T('WebView2 資料'),config.portable+'\\WebView2']);
  $('storagePaths').replaceChildren(...paths.flatMap(([k,v])=>[el('dt','',k),el('dd','mono',v)]));
 }
 function selectIntegration(tab){
@@ -43,7 +43,7 @@ function integrationView(force=false){
 function selectMcpPack(m){
  linkState.pack=m;
  show('mcpRemove',!!m);
- setText('mcpPackName',m?.name||'可選');
+ setText('mcpPackName',m?.name||T('可選'));
  $('mcpPackName').title=m?.path||'';
  mcpConfig()
 }
@@ -69,27 +69,27 @@ function mcpConfig(){
  }
  const config=toml?'[mcp_servers.sentineltrace]\ncommand = '+JSON.stringify(c.cli)+'\nargs = '+JSON.stringify(args):
    JSON.stringify({mcpServers:{sentineltrace:{command:c.cli,args}}},null,2);
- setText('mcpConfig',ok?config:'請輸入 1 至 20 個不同的正整數 ID。');
+ setText('mcpConfig',ok?config:T('請輸入 1 至 20 個不同的正整數 ID。'));
  $('mcpConfig').classList.toggle('linkInvalid',!ok);
  $('mcpCopy').disabled=!ok||!c.cli_exists;
- setText('mcpInfo',!c.cli_exists?'找不到同一資料夾內的 sentineltrace.exe。':
-  !ok?'未選擇有效範圍。':demo?'只會讀取內置示例。請合併到客戶端現有設定。':
-  desktop?'毋須填寫密碼。示例查詢請明確指定 source=demo。':
+ setText('mcpInfo',!c.cli_exists?T('找不到同一資料夾內的 sentineltrace.exe。'):
+  !ok?T('未選擇有效範圍。'):demo?T('只會讀取內置示例。請合併到客戶端現有設定。'):
+  desktop?T('毋須填寫密碼。示例查詢請明確指定 source=demo。'):
   ['locked','open'].includes(protection.info?.state)||protection.info?.reserved?
-  '加密庫另需由客戶端安全提供程序環境變數 SENTINELTRACE_DB_PASSPHRASE。請勿將密碼寫入設定。':
-  '請先確認所選記錄已儲存。移動程式後須更新設定。');
- const labels=['工作階段','事件搜尋','告警證據','程序評估','偵測規則','跨階段關聯'];
- if(demo||desktop||linkState.pack)labels.push('情報比對');
+  T('加密庫另需由客戶端安全提供程序環境變數 SENTINELTRACE_DB_PASSPHRASE。請勿將密碼寫入設定。'):
+  T('請先確認所選記錄已儲存。移動程式後須更新設定。'));
+ const labels=[T('工作階段'),T('事件搜尋'),T('告警證據'),T('程序評估'),T('偵測規則'),T('跨階段關聯')];
+ if(demo||desktop||linkState.pack)labels.push(T('情報比對'));
  $('mcpTools').replaceChildren(...labels.map(t=>span('',icon('check',15),t)))
 }
 async function copyMcp(){
  const text=$('mcpConfig').textContent;
- try{await navigator.clipboard.writeText(text);notify('已複製 MCP 設定')}
+ try{await navigator.clipboard.writeText(text);notify(T('已複製 MCP 設定'))}
  catch{
   const range=document.createRange(),sel=window.getSelection();range.selectNodeContents($('mcpConfig'));
   sel.removeAllRanges();sel.addRange(range);
-  if(document.execCommand('copy')){sel.removeAllRanges();notify('已複製 MCP 設定')}
-  else notify('已選取設定，請按 Ctrl+C 複製。')
+  if(document.execCommand('copy')){sel.removeAllRanges();notify(T('已複製 MCP 設定'))}
+  else notify(T('已選取設定，請按 Ctrl+C 複製。'))
  }
 }
 function hookAction(op,extra={}){
@@ -105,7 +105,7 @@ function hookControls(){
  const changed=linkState.dirty;
  const automatic=!!e&&e.mode!=='off';
  show('linkBadge',automatic);show('hookNotice',automatic);
- setText('hookNotice',automatic?'Webhook 已啟用 · '+hookModes[e.mode]+' · '+e.origin:'');
+ setText('hookNotice',automatic?T('Webhook 已啟用 · ')+hookModes[e.mode]+' · '+e.origin:'');
  $('mcpPack').disabled=locked;
  const preview=m.preview?.id===session.id&&m.preview.payload;
  const ready=finished()&&session.offset>0&&!session.meta.error;
@@ -115,11 +115,11 @@ function hookControls(){
  $('hookPreview').disabled=locked||!ready;
  $('hookSend').disabled=locked||!e||!preview||changed;
  for(const key of ['hookMode','hookUrl','hookSecret'])$(key).disabled=locked;
- setText('hookState',e?hookModes[e.mode]:'未設定');
+ setText('hookState',e?hookModes[e.mode]:T('未設定'));
  $('hookState').classList.toggle('linkTag',!!e);
- setText('hookOrigin',e?e.origin+' · '+(e.signed?'已啟用簽署':'未簽署')+' · 只限此視窗':'設定只在此視窗保留。關閉程式後自動清除。');
- setText('hookPolicy',changed&&e?'修改尚未套用，原設定仍然生效。更新時請重新輸入網址及密鑰。':
-  '載入檔案、歷史記錄或示例均不會自動傳送。');
+ setText('hookOrigin',e?e.origin+' · '+(e.signed?T('已啟用簽署'):T('未簽署'))+T(' · 只限此視窗'):T('設定只在此視窗保留。關閉程式後自動清除。'));
+ setText('hookPolicy',changed&&e?T('修改尚未套用，原設定仍然生效。更新時請重新輸入網址及密鑰。'):
+  T('載入檔案、歷史記錄或示例均不會自動傳送。'));
  show('hookEmpty',!preview);show('hookPayload',!!preview);
  setText('hookPayload',preview?JSON.stringify(preview,null,2):'');
 }
@@ -128,18 +128,18 @@ function integrationReceipt(m){
  linkState.hook=m;
  const r=m.receipt,receipt=$('hookReceipt');
  if(m.busy){
-  receipt.className='linkReceipt';setText('hookReceipt','正在處理…');
+  receipt.className='linkReceipt';setText('hookReceipt',T('正在處理…'));
   linkState.statusTimer=setTimeout(()=>hookAction('status'),100)
  }else if(r&&m.serial!==linkState.serial){
   linkState.serial=m.serial;
   const v=r.result;
-  const msg=!r.ok?r.message:
-   r.kind==='configure'?'設定已套用，尚未傳送。':
-   r.kind==='disconnect'?'已清除本視窗的接收端設定。':
-   r.kind==='preview'?'已建立預覽，尚未傳送。':
-   v.skipped==='no_matches'?'沒有符合條件的命中，已略過通知。':
-   v.skipped?'監察未正常完成，已略過通知。':
-   (r.kind==='test'?'測試':r.kind==='auto'?'自動通知':'摘要')+'已送達 · HTTP '+v.status+(v.signed?' · 已簽署':'');
+  const msg=!r.ok?T(r.message):
+   r.kind==='configure'?T('設定已套用，尚未傳送。'):
+   r.kind==='disconnect'?T('已清除本視窗的接收端設定。'):
+   r.kind==='preview'?T('已建立預覽，尚未傳送。'):
+   v.skipped==='no_matches'?T('沒有符合條件的命中，已略過通知。'):
+   v.skipped?T('監察未正常完成，已略過通知。'):
+   (r.kind==='test'?T('測試'):r.kind==='auto'?T('自動通知'):T('摘要'))+T('已送達 · HTTP ')+v.status+(v.signed?T(' · 已簽署'):'');
   if(r.ok&&['configure','disconnect'].includes(r.kind)){
    linkState.dirty=false;$('hookMode').value=m.endpoint?.mode||'off'
   }

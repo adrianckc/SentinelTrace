@@ -25,7 +25,7 @@ async def evaluate(exe):
     async with stdio_client(params) as streams:
         async with ClientSession(*streams) as session:
             init=await session.initialize()
-            assert init.serverInfo.name=="sentineltrace" and init.serverInfo.version=="1.1.0"
+            assert init.serverInfo.name=="sentineltrace" and init.serverInfo.version=="1.1.1"
             tools=(await session.list_tools()).tools
             assert len(tools)==7 and all(t.annotations.readOnlyHint and not t.annotations.openWorldHint
                                         and not t.annotations.destructiveHint for t in tools)

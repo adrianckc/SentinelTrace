@@ -1,0 +1,35 @@
+SentinelTrace 本機歷史調查    sentineltrace --db FILE COMMAND [OPTIONS]
+
+緊接 FILE 加入 --passphrase-stdin，從私人 UTF-8 管道讀取密碼。
+亦可使用程序環境變數 SENTINELTRACE_DB_PASSPHRASE。
+
+  init           建立 SQLCipher 加密歷史庫（Windows，需要密碼）
+  encrypt        --out NEW   從舊明文歷史庫建立並驗證加密副本
+  snapshot       --out NEW   以相同密碼建立並驗證加密歷史庫副本
+  import FILE    匯入經驗證的 JSONL、NDJSON、PCAP、PCAPNG 或 --demo
+                 [--host LABEL] [--dns-port N] [--exceptions FILE]
+  observe PID    Windows 程序監察及檔案評估 --seconds 1..300
+                 [--yara FILE] [--expect-sha256 HEX]
+                 [--intel PACK.json|IOC.csv|RULE.yml] [--notify matches|always]
+  profiles       程序評估清單 [--sha256 HEX] [--offset N] [--limit N]
+  baselines      已加入基線的樣本，篩選方式與 profiles 相同
+  profile ID     覆核評估並與較早加入的行為基線比較
+  learn ID       將已覆核並符合要求的本機工作階段加入基線
+  unlearn ID     從基線移除樣本，保留證據
+  sessions       列出已儲存的工作階段 [--offset N] [--limit N]
+  search         搜尋事件 [--session ID] [--seq N] [--q TEXT] [--category CLASS]
+                 [--pid N] [--protocol TCP|UDP] [--port N] [--rule ST-003]
+                 [--min-score N] [--disposition active|suppressed]
+                 [--pairing matched|ambiguous|unmatched]
+                 [--from-us N] [--to-us N] [--kind KEY --value VALUE]
+                 [--offset N] [--limit N]
+  related        跨階段線索 [--sessions 1,2,...] [--kind dns|image|endpoint|file|registry|rule]
+                 [--offset N] [--limit N]
+  export ID      --out FILE   新 PCAPNG 或重新評估的 JSONL
+  hunt           本機情報比對 --sessions 1,2,... --intel PACK.json|IOC.csv|RULE.yml
+  report         --sessions 1,2,... --out FILE.html|FILE.json [--title TEXT] [--notes TEXT] [--language en|zh-HK] [--intel FILE]
+  verify         核對資料庫完整性、參照及記錄摘要
+
+只有同一主機、同一次開機且時鐘同步的記錄才可共用 --host。
+未指定主機標籤時，匯入封包不會自動配對程序。
+時間以 Unix 微秒表示，包括兩個端點。結果以 JSON 輸出，每頁 1 至 200 筆。

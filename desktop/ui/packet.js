@@ -41,20 +41,20 @@ function packetDetails(r,host){
  };
  if(r.link)layers.append(pairButton(r));
  layer('frame','Frame '+r.seq+'　'+v.original+' bytes · '+link,[
-   ['時間 (HKT)',precise(r.time)],['線路長度',v.original],['已擷取',v.captured],
-   ['鏈路類型',link+' ('+v.link+')'],['截短',v.captured<v.original?'是':'否']]);
+   [T('時間 (HKT)'),precise(r.time)],[T('線路長度'),v.original],[T('已擷取'),v.captured],
+   [T('鏈路類型'),link+' ('+v.link+')'],[T('截短'),v.captured<v.original?T('是'):T('否')]]);
  if(d){
    const ipv=r.src.ip.includes(':')?'IPv6':'IPv4';
-   layer('ip',ipv+'　'+r.src.ip+' → '+r.dst.ip,[['來源',r.src.ip],['目的地',r.dst.ip],['傳輸協定',r.protocol]]);
+   layer('ip',ipv+'　'+r.src.ip+' → '+r.dst.ip,[[T('來源'),r.src.ip],[T('目的地'),r.dst.ip],[T('傳輸協定'),r.protocol]]);
    layer('transport',d.protocol+'　'+r.src.port+' → '+r.dst.port+(d.tcp_flags?'　['+flags(d.tcp_flags)+']':''),[
-    ['來源端口',r.src.port],['目的端口',r.dst.port],['TCP 旗標',d.tcp_flags==null?null:'0x'+d.tcp_flags.toString(16)+' '+flags(d.tcp_flags)],
-    ['有效負載',d.payload_bytes+' bytes']],!d.dns);
+    [T('來源端口'),r.src.port],[T('目的端口'),r.dst.port],[T('TCP 旗標'),d.tcp_flags==null?null:'0x'+d.tcp_flags.toString(16)+' '+flags(d.tcp_flags)],
+    [T('有效負載'),d.payload_bytes+' bytes']],!d.dns);
    if(d.dns){
      const dns=d.dns;
-     layer('dns','DNS　'+packetInfo(d),[['交易 ID',dns.id],['查詢名稱',dns.name],
-       ['查詢類型',qType(dns.qtype)+' ('+dns.qtype+')'],['問題數目',dns.questions],['回答數目',dns.answers],['回應碼',dns.response?dns.rcode:null]],true)
-   }else if(d.payload_bytes)layer('payload','Data　'+d.payload_bytes+' bytes',[['資料','本幀原始內容，未重組 TCP 串流。']])
- }else layers.append(el('p','caption','此鏈路、協定或分段未能解碼。可對照右邊原始位元組。'));
+     layer('dns','DNS　'+packetInfo(d),[[T('交易 ID'),dns.id],[T('查詢名稱'),dns.name],
+       [T('查詢類型'),qType(dns.qtype)+' ('+dns.qtype+')'],[T('問題數目'),dns.questions],[T('回答數目'),dns.answers],[T('回應碼'),dns.response?dns.rcode:null]],true)
+   }else if(d.payload_bytes)layer('payload','Data　'+d.payload_bytes+' bytes',[[T('資料'),T('本幀原始內容，未重組 TCP 串流。')]])
+ }else layers.append(el('p','caption',T('此鏈路、協定或分段未能解碼。可對照右邊原始位元組。')));
  right.append(head,dump);host.append(box('packetDetail',layers,right));
  showFrame={r,layer:'',ranges:{},head,dump,layers,start:0};
  requestBytes(0)
@@ -74,9 +74,9 @@ function paintBytes(){
  if(!f?.message)return;
  const {data,start,length}=f.message,range=f.ranges[f.layer];
  for(const node of $$('.layer',f.layers))node.classList.toggle('chosen',node.dataset.key===f.layer);
- const prev=button('',()=>requestBytes(start-1024),'iconBtn','back','上一頁'),next=button('',()=>requestBytes(start+1024),'iconBtn','arrow','下一頁');
+ const prev=button('',()=>requestBytes(start-1024),'iconBtn','back',T('上一頁')),next=button('',()=>requestBytes(start+1024),'iconBtn','arrow',T('下一頁'));
  prev.disabled=start===0;next.disabled=start+data.length>=length;
- const rangeText=range?'　·　選取 '+range[0]+' – '+(range[1]-1):'';
+ const rangeText=range?T('　·　選取 ')+range[0]+' – '+(range[1]-1):'';
  f.head.replaceChildren(span('', 'HEX　'+start+' – '+Math.max(start,start+data.length-1)+' / '+length+rangeText));
  if(length>1024)f.head.append(prev,next);
  const nodes=document.createDocumentFragment();

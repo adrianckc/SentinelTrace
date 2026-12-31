@@ -50,7 +50,7 @@ def close_window(proc):
 
 
 @contextlib.contextmanager
-def desktop(executable, *args, portable_profile=False):
+def desktop(executable, *args, portable_profile=False, scale=None):
     if not __debug__:
         raise RuntimeError("tests require assertions")
     profile = tempfile.TemporaryDirectory(prefix="wv09-", dir=Path("target").resolve())
@@ -66,6 +66,9 @@ def desktop(executable, *args, portable_profile=False):
         env["WEBVIEW2_USER_DATA_FOLDER"] = str(path)
     prior_ports = {f:f.stat().st_mtime_ns for f in path.rglob("DevToolsActivePort")}
     env["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] = "--remote-debugging-port=0 --remote-debugging-address=127.0.0.1 --disable-background-networking"
+    if scale is not None:
+        assert scale in (1.25,1.5)
+        env["WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS"] += f" --force-device-scale-factor={scale}"
     si = subprocess.STARTUPINFO()
     si.dwFlags |= subprocess.STARTF_USESHOWWINDOW
     si.wShowWindow = 0
@@ -133,7 +136,22 @@ def complete_dialog(proc, path):
         for handle, cls, title in windows(proc.pid):
             if cls != "#32770" or not user.IsWindowVisible(handle):
                 continue
-            if title not in ("另存新檔", "儲存為新檔案", "開啟時間線或封包記錄", "載入例外並重新分析", "匯出調查報告", "載入本機 YARA 規則", "選擇要分析的本機檔案", "載入本機威脅情報", "選擇供 MCP 使用的本機情報檔案", "另存情報檔案", "儲存加密設定備份", "檢查加密設定備份", "儲存加密歷史庫副本", "還原加密歷史庫"):
+            if title not in (
+                "另存新檔", "Save As",
+                "儲存為新檔案", "Save as New File",
+                "開啟時間線或封包記錄", "Open Timeline or Packet Capture",
+                "載入例外並重新分析", "Load Exceptions and Reanalyze",
+                "匯出調查報告", "Export Investigation Report",
+                "載入本機 YARA 規則", "Load Local YARA Rules",
+                "選擇要分析的本機檔案", "Select the local file to analyze",
+                "載入本機威脅情報", "Load Local Threat Intelligence",
+                "選擇供 MCP 使用的本機情報檔案", "Select a local intelligence file for MCP",
+                "另存情報檔案", "Save Intelligence File As",
+                "儲存加密設定備份", "Save Encrypted Settings Backup",
+                "檢查加密設定備份", "Check Encrypted Settings Backup",
+                "儲存加密歷史庫副本", "Save Encrypted Archive Copy",
+                "還原加密歷史庫", "Restore Encrypted Archive",
+            ):
                 continue
             combo = user.GetDlgItem(handle, 1148)
             edit = user.FindWindowExW(combo, None, "Edit", None) if combo else None

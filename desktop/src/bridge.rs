@@ -52,7 +52,10 @@ fn create() -> io::Result<(File, String)> {
     let mut guid = GUID::from_u128(0);
     // SAFETY: CoCreateGuid initializes one GUID and retains no pointers.
     if unsafe { CoCreateGuid(&mut guid) } < 0 {
-        return Err(io::Error::other("無法建立收集工作階段。"));
+        return Err(io::Error::other(crate::locale::label(
+            "無法建立收集工作階段。",
+            "Unable to create collection session.",
+        )));
     }
     let token = format!(
         "{:08x}{:04x}{:04x}{:016x}",
@@ -131,19 +134,28 @@ fn launch(token: &str) -> io::Result<Child> {
     unsafe {
         let status = CoInitializeEx(ptr::null(), COINIT_APARTMENTTHREADED as u32);
         if status < 0 {
-            return Err(io::Error::other("無法初始化 Windows Shell。"));
+            return Err(io::Error::other(crate::locale::label(
+                "無法初始化 Windows Shell。",
+                "Unable to initialize Windows Shell.",
+            )));
         }
         let ok = ShellExecuteExW(&mut info) != 0;
         let error = io::Error::last_os_error();
         CoUninitialize();
         if !ok {
             if error.raw_os_error() == Some(ERROR_CANCELLED as i32) {
-                return Err(io::Error::other("已取消 UAC，沒有開始監察。"));
+                return Err(io::Error::other(crate::locale::label(
+                    "已取消 UAC，沒有開始監察。",
+                    "UAC was canceled. Monitoring did not start.",
+                )));
             }
             return Err(error);
         }
         if info.hProcess.is_null() {
-            return Err(io::Error::other("未能核對收集程序。"));
+            return Err(io::Error::other(crate::locale::label(
+                "未能核對收集程序。",
+                "Failed to verify the collector process.",
+            )));
         }
         Ok(Child(OwnedHandle::from_raw_handle(info.hProcess)))
     }
@@ -162,11 +174,17 @@ fn accept(pipe: &File, child: &Child) -> io::Result<()> {
                 if pid == GetProcessId(child.0.as_raw_handle()) {
                     return Ok(());
                 }
-                return Err(io::Error::other("收集程序身份不符。"));
+                return Err(io::Error::other(crate::locale::label(
+                    "收集程序身份不符。",
+                    "Collector process identity mismatch.",
+                )));
             }
         }
         if child.done(15) || Instant::now() >= until {
-            return Err(io::Error::other("收集程序未能連接。"));
+            return Err(io::Error::other(crate::locale::label(
+                "收集程序未能連接。",
+                "Collector process failed to connect.",
+            )));
         }
     }
 }
@@ -216,7 +234,10 @@ impl Read for Receiver<'_> {
                 Err(e) => return Err(e),
             }
             if Instant::now() > self.deadline {
-                return Err(io::Error::new(io::ErrorKind::TimedOut, "收集程序逾時。"));
+                return Err(io::Error::new(
+                    io::ErrorKind::TimedOut,
+                    crate::locale::label("收集程序逾時。", "Collector process timed out."),
+                ));
             }
             thread::sleep(Duration::from_millis(15))
         }
@@ -227,7 +248,10 @@ fn first_line(reader: &mut impl BufRead) -> io::Result<String> {
     let mut first = String::new();
     reader.by_ref().take(4097).read_line(&mut first)?;
     if first.len() > 4096 || !first.ends_with('\n') {
-        return Err(invalid("收集資料流未正常啟動。"));
+        return Err(invalid(crate::locale::label(
+            "收集資料流未正常啟動。",
+            "Collection stream did not start properly.",
+        )));
     }
     if let Some(msg) = first.strip_prefix("ERR ") {
         return Err(io::Error::other(msg.trim().to_owned()));
@@ -251,7 +275,10 @@ fn stream(mut rx: impl BufRead, req: &Start, store: &Shared, policy: Policy) -> 
                     return Ok(());
                 }
                 if n > 65535 {
-                    return Err(invalid("不支援的封包長度。"));
+                    return Err(invalid(crate::locale::label(
+                        "不支援的封包長度。",
+                        "Unsupported packet length.",
+                    )));
                 }
                 let us = u64::from_le_bytes(header[4..].try_into().unwrap());
                 let mut data = vec![0; n];
@@ -267,7 +294,10 @@ fn stream(mut rx: impl BufRead, req: &Start, store: &Shared, policy: Policy) -> 
                 )?;
             }
         }
-        _ => Err(invalid("收集程序模式不符。")),
+        _ => Err(invalid(crate::locale::label(
+            "收集程序模式不符。",
+            "Collector process mode mismatch.",
+        ))),
     }
 }
 
@@ -283,7 +313,10 @@ pub fn collect(
     let result = (|| {
         accept(&pipe, &child)?;
         if stop.load(Ordering::Relaxed) {
-            return Err(io::Error::other("已取消監察。"));
+            return Err(io::Error::other(crate::locale::label(
+                "已取消監察。",
+                "Monitoring canceled.",
+            )));
         }
         let companion = pair
             .map(|target| crate::observer::Observer::start(req.clone(), target))
@@ -301,16 +334,25 @@ pub fn collect(
         if let Some(observer) = companion {
             match observer.finish() {
                 Ok(rec) => store.lock().unwrap().companion = Some(rec),
-                Err(e) => store.lock().unwrap().note = format!("配對觀察無法完成，已保留封包。{e}"),
+                Err(e) => {
+                    store.lock().unwrap().note = format!(
+                        "{}{e}",
+                        crate::locale::label(
+                            "配對觀察無法完成，已保留封包。",
+                            "Pairing did not finish. Captured packets were retained. "
+                        )
+                    )
+                }
             }
         }
         Ok(())
     })();
     // Closing the pipe is also a stop signal if a size limit or error is hit.
     if !child.done(8000) {
-        return Err(io::Error::other(
+        return Err(io::Error::other(crate::locale::label(
             "收集程序未能按時結束，請核對 Windows 工作階段。",
-        ));
+            "Collector process did not exit on time. Check the Windows session.",
+        )));
     }
     result
 }
@@ -369,7 +411,10 @@ fn worker(pipe: &File) -> io::Result<()> {
     let stop = || !matches!(available(pipe), Ok(0));
     // BufReader may have consumed a stop byte together with the config.
     if !input.buffer().is_empty() || stop() {
-        return Err(io::Error::other("已取消監察。"));
+        return Err(io::Error::other(crate::locale::label(
+            "已取消監察。",
+            "Monitoring canceled.",
+        )));
     }
     match req.mode {
         Mode::Timeline => {

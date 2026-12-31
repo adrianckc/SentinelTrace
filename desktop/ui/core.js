@@ -92,16 +92,16 @@ const iso=t=>{
 };
 const time=t=>iso(t).slice(11)||'—';
 const precise=t=>iso(t)+(Number.isSafeInteger(t)?String(t%1000).padStart(3,'0'):'');
-const riskNames={critical:'嚴重',high:'高',medium:'中',low:'低'};
+const riskNames={critical:T('嚴重'),high:T('高'),medium:T('中'),low:T('低')};
 function badge(score){
  const level=TraceQuery.risk(score);
  return span('risk '+level,span('dot'),riskNames[level]+' '+score)
 }
 const categories={
- alert:['告警','#c34a62'],
- process:['程序','#28a69b'],network:['網絡','#5885d8'],dns:['DNS','#e5a353'],file:['檔案','#6972ce'],
- registry:['登錄檔','#c276aa'],packet:['封包','#24968e'],TCP:['TCP','#6972ce'],UDP:['UDP','#28a69b'],
- DNS:['DNS','#538bd5'],other:['其他','#8799ab']
+ alert:[T('告警'),'#c34a62'],
+ process:[T('程序'),'#28a69b'],network:[T('網絡'),'#5885d8'],dns:['DNS','#e5a353'],file:[T('檔案'),'#6972ce'],
+ registry:[T('登錄檔'),'#c276aa'],packet:[T('封包'),'#24968e'],TCP:['TCP','#6972ce'],UDP:['UDP','#28a69b'],
+ DNS:['DNS','#538bd5'],other:[T('其他'),'#8799ab']
 };
 const category=k=>Object.hasOwn(categories,k)?categories[k]:categories.other;
 function dot(k){const d=span('dot');d.style.background=category(k)[1];return d}
@@ -112,8 +112,8 @@ const identity=a=>a&&Number.isInteger(a.pid)&&typeof a.birth==='string'&&/^(?:se
 const flowKey=r=>r.raw.decoded?JSON.stringify([r.protocol,...[r.raw.decoded.source,r.raw.decoded.destination].sort()]):null;
 const actorFilter=a=>'pid == '+a.pid+' && birth == '+TraceQuery.quote(a.birth);
 function packetInfo(d){
- if(!d)return '未解碼 · 查看原始位元組';
- if(d.dns)return (d.dns.response?'回應':'查詢')+'  '+qType(d.dns.qtype)+'  '+d.dns.name+'  ·  ID 0x'+d.dns.id.toString(16).padStart(4,'0');
+ if(!d)return T('未解碼 · 查看原始位元組');
+ if(d.dns)return (d.dns.response?T('回應'):T('查詢'))+'  '+qType(d.dns.qtype)+'  '+d.dns.name+'  ·  ID 0x'+d.dns.id.toString(16).padStart(4,'0');
  const ports=[d.source,d.destination].map(e=>TraceQuery.endpoint(e).port).join(' → ');
  return ports+(d.tcp_flags?'  ['+flags(d.tcp_flags)+']':'')+'  Len='+d.payload_bytes
 }
@@ -128,8 +128,8 @@ function record(v,idx){
    (query?query+'  '+qType(v.qtype):[scalar(from),scalar(to)].filter(Boolean).join(event.startsWith('socket_')||event==='etw_tcp_disconnect'?' ↔ ':' → '))||
    (name?name+'  ·  PID '+pid:'—');
  const failed=Number.isFinite(v.status)&&v.status!==0;
- const result=v.state??(v.status!=null?(failed?'0x'+v.status.toString(16).toUpperCase():'成功'):
-   v.exit_code!=null?'Exit '+v.exit_code:v.bytes!=null?bytes(v.bytes):v.late?'遲到':'—');
+ const result=v.state??(v.status!=null?(failed?'0x'+v.status.toString(16).toUpperCase():T('成功')):
+   v.exit_code!=null?'Exit '+v.exit_code:v.bytes!=null?bytes(v.bytes):v.late?T('遲到'):'—');
  const group=packet?(d?.dns?'DNS':protocol||'other'):v.category;
  return {idx,raw:v,seq:v.sequence,time:v.event_unix_us,event,category:v.category,actor,pid,name,src,dst,protocol,
   query,target,group,result:scalar(result),length:packet?v.original:v.bytes,failed,marked:false,

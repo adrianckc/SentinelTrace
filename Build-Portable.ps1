@@ -23,6 +23,7 @@ try {
         'Example.yar', 'Timeline.html', 'exceptions.example.json',
         'Notices/Rust-library.html', 'Notices/ThirdParty.txt',
         'Notices/WebView2-LICENSE.txt', 'Notices/WebView2-NOTICE.txt',
+        'Preview/Dashboard-en.png', 'Preview/Events-en.png', 'Preview/Demo-en.png',
         'Preview/Dashboard.png', 'Preview/Events.png', 'Preview/Evidence.png',
         'Preview/History.png', 'Preview/Intelligence.png', 'Preview/Narrow.png',
         'Preview/Protection.png', 'Preview/Packets.png', 'Preview/Pairing.png', 'Preview/Report.png',

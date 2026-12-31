@@ -8,6 +8,8 @@ use std::{collections::BTreeSet, io::Write};
 #[derive(Deserialize, Debug)]
 #[serde(deny_unknown_fields)]
 pub struct Report {
+    #[serde(default)]
+    pub language: String,
     pub sessions: Vec<i64>,
     #[serde(default)]
     pub title: String,
@@ -19,7 +21,8 @@ pub struct Report {
 impl Report {
     pub fn validate(&self) -> Result<()> {
         query::ids(&self.sessions)?;
-        if self.sessions.is_empty()
+        if !matches!(self.language.as_str(), "" | "zh-HK" | "en")
+            || self.sessions.is_empty()
             || self.title.len() > 256
             || self.notes.len() > 8192
             || self.title.chars().any(char::is_control)
@@ -247,7 +250,11 @@ fn build(db: &Connection, spec: &Report, pack: Option<&Pack>) -> Result<Value> {
         |r| r.get(0),
     )?;
     let title = if spec.title.trim().is_empty() {
-        "活動調查報告"
+        if spec.language == "en" {
+            "Investigation report"
+        } else {
+            "活動調查報告"
+        }
     } else {
         spec.title.trim()
     };
@@ -297,7 +304,7 @@ impl Database {
         let bytes = if spec.format == "json" {
             serde_json::to_vec_pretty(&data)?
         } else {
-            html(&data).into_bytes()
+            html(&data, spec.language == "en").into_bytes()
         };
         let mut file = File::create_new(path)?;
         file.write_all(&bytes)?;
@@ -325,46 +332,96 @@ fn val(v: &Value, key: &str) -> String {
 fn array<'a>(v: &'a Value, key: &str) -> &'a [Value] {
     v[key].as_array().map_or(&[], Vec::as_slice)
 }
-const BACK: &str = r##"<a class="back" href="#contents">返回目錄</a>"##;
+// Select the template before formatting. User values never pass through translation.
+macro_rules! localized {
+    ($en:expr, $zh:literal, $eng:literal $(,$arg:expr)* $(,)?) => {
+        if $en {format!($eng $(,$arg)*)} else {format!($zh $(,$arg)*)}
+    };
+}
+fn back(en: bool) -> &'static str {
+    if en {
+        r##"<a class="back" href="#contents">Back to contents</a>"##
+    } else {
+        r##"<a class="back" href="#contents">返回目錄</a>"##
+    }
+}
 
-fn coverage(s: &Value) -> String {
+fn coverage(en: bool, s: &Value) -> String {
     let mut fields = vec![];
     if let (Some(first), Some(last)) = (s["first_us"].as_i64(), s["last_us"].as_i64())
         && let Some(span) = last.checked_sub(first).filter(|v| *v >= 0)
     {
         // Event timestamps do not establish the duration of a capture.
-        fields.push(format!("首末事件相距 {:.3} 秒", span as f64 / 1_000_000.0));
+        fields.push(localized!(
+            en,
+            "首末事件相距 {:.3} 秒",
+            "First to last event {:.3} s",
+            span as f64 / 1_000_000.0
+        ));
     }
     for stats in array(s, "health") {
         for (key, label) in [
-            ("events_lost", "ETW 遺失事件"),
-            ("buffers_lost", "ETW 遺失緩衝區"),
-            ("queue_dropped", "佇列遺失"),
-            ("unresolved_skipped", "未解析跳過"),
-            ("late_skipped", "逾時跳過"),
+            (
+                "events_lost",
+                (if en {
+                    "ETW lost events"
+                } else {
+                    "ETW 遺失事件"
+                }),
+            ),
+            (
+                "buffers_lost",
+                (if en {
+                    "ETW lost buffers"
+                } else {
+                    "ETW 遺失緩衝區"
+                }),
+            ),
+            (
+                "queue_dropped",
+                (if en { "Queue drops" } else { "佇列遺失" }),
+            ),
+            (
+                "unresolved_skipped",
+                (if en {
+                    "Unresolved skipped"
+                } else {
+                    "未解析跳過"
+                }),
+            ),
+            (
+                "late_skipped",
+                (if en { "Late skipped" } else { "逾時跳過" }),
+            ),
         ] {
             if let Some(n) = stats[key].as_u64().filter(|n| *n > 0) {
                 fields.push(format!("{label} {n}"));
             }
         }
     }
-    fields.join("　·　")
+    fields.join(if en { " · " } else { "　·　" })
 }
 
 fn table(
     out: &mut String,
+    en: bool,
     id: &str,
     title: &str,
     total: &Value,
     items: &[Value],
     columns: &[(&str, &str)],
 ) {
+    let back = back(en);
     out.push_str(&format!(
-        "{BACK}<h2 id=\"{id}\" tabindex=\"-1\">{title} <small>{} / {total}</small></h2>",
+        "{back}<h2 id=\"{id}\" tabindex=\"-1\">{title} <small>{} / {total}</small></h2>",
         items.len()
     ));
     if items.is_empty() {
-        out.push_str("<p>所選範圍內沒有記錄。</p>");
+        out.push_str(if en {
+            "<p>No records in this selection.</p>"
+        } else {
+            "<p>所選範圍內沒有記錄。</p>"
+        });
         return;
     }
     out.push_str(&format!(
@@ -388,20 +445,165 @@ fn table(
     out.push_str("</tbody></table></div>")
 }
 
-fn html(d: &Value) -> String {
+// Only translate known detection labels, never user-entered text or event data.
+fn localized_rule(v: &Value, key: &str, en: bool) -> String {
+    if en && let Some(text) = v[key].as_str() {
+        let label = match text {
+            "Office 啟動的命令解譯器連接網絡" => {
+                "Office-launched command interpreter connects to network"
+            }
+            "已核對 Office 父程序，解譯器子程序啟動後成功建立非環回 TCP 連線。" => {
+                "Office parent process verified; interpreter child process successfully established a non-loopback TCP connection after launch."
+            }
+            "企業範本、增益集或核准的文件自動化也可能啟動解譯器。" => {
+                "Enterprise templates, add-ins, or approved document automation may also launch an interpreter."
+            }
+            "核對文件來源、父子程序和目的地。沒有命令列，無法單憑事件判斷執行內容。" => {
+                "Verify document origin, parent-child process, and destination. Without a command line, the executed content cannot be determined from the event alone."
+            }
+            "登入自動啟動機碼被設定" => "Logon auto-start registry key set",
+            "成功開啟同一 Run 或 RunOnce 機碼或寫入可執行檔案後，成功設定啟動值。" => {
+                "An autostart value was successfully set after the same Run or RunOnce key was opened or an executable file was written."
+            }
+            "安裝、更新程式及用戶設定的登入項目均可更改啟動值。" => {
+                "Installers, updaters, and user-configured logon items can all modify autostart values."
+            }
+            "核對機碼、值名稱、程式簽署及變更紀錄。未收集值內容，不能斷言啟動值指向某個檔案。" => {
+                "Verify the key, value name, program signature, and change history. Value content was not collected, so the autostart value cannot be asserted to point to a specific file."
+            }
+            "多份文件寫入後密集要求改名" => {
+                "Burst of rename requests after multiple writes"
+            }
+            "同一程序在同一目錄內先寫入再要求重新命名至少 8 個不同的文件路徑。" => {
+                "The same process wrote then requested renaming of at least 8 distinct document paths within the same directory."
+            }
+            "批量轉檔、同步或備份軟件亦會集中改名。" => {
+                "Batch conversion, sync, or backup software also performs concentrated renames."
+            }
+            "檢查變更是否獲授權，抽查文件可讀性及備份狀態。改名要求不能證明改名成功或檔案已被加密。" => {
+                "Check whether the changes are authorized and spot-check document readability and backup status. Rename requests do not prove the rename succeeded or that files were encrypted."
+            }
+            "讀取多份文件並寫入封存檔後連線" => {
+                "Reads multiple documents, writes an archive file, then connects"
+            }
+            "同一程序讀取至少 6 個不同文件路徑，再寫入封存副檔名的檔案，隨後成功連接非環回 TCP 端點。" => {
+                "The same process read at least 6 distinct file paths, then wrote a file with an archive extension, and subsequently connected successfully to a non-loopback TCP endpoint."
+            }
+            "備份、匯出報告或上載附件可能出現相同行為。" => {
+                "Backup, report export, or attachment upload may show the same behavior."
+            }
+            "核對操作時間、文件清單及目的地。檔名及連線無法證明封存內容或檔案曾經外傳。" => {
+                "Verify the operation time, file list, and destination. File names and connections cannot prove archive contents or that files were exfiltrated."
+            }
+            "同一網域出現多個不同的長查詢標籤" => {
+                "Multiple distinct long query labels under the same domain"
+            }
+            "同一程序向同一後綴查詢至少 10 個不同首段，每段至少 32 個字元並有至少 8 種字元。" => {
+                "The same process queried at least 10 distinct first segments under the same suffix, each at least 32 characters with at least 8 character types."
+            }
+            "內容分發、追蹤代碼或裝置管理平台可使用動態子網域。" => {
+                "CDNs, tracking codes, or device management platforms may use dynamic subdomains."
+            }
+            "檢查查詢來源及網域用途。DNS Client 事件可能來自快取，不能證明存在指令通道。" => {
+                "Check the query source and domain purpose. DNS Client events may come from cache and cannot prove a command-and-control channel."
+            }
+            "解譯器或傳輸工具連線後寫入程式檔" => {
+                "An interpreter or transfer tool wrote a program file after connecting"
+            }
+            "解譯器或傳輸工具成功建立非環回 TCP 連線，再向 Temp、Tmp 或 Downloads 目錄寫入可執行檔案或腳本。" => {
+                "An interpreter or transfer tool established a non-loopback TCP connection, then wrote an executable or script to a Temp, Tmp, or Downloads directory."
+            }
+            "套件管理、安裝程式及開發流程可下載或產生程式檔。" => {
+                "Package managers, installers, and development workflows may download or generate program files."
+            }
+            "查核來源、預期版本和檔案簽署。時間相近不能證明資料由該連線傳入。" => {
+                "Verify the source, expected version, and file signature. Close timing cannot prove data arrived over that connection."
+            }
+            "子程序讀取父程序新寫入的腳本後連線" => {
+                "Child reads a new parent script and connects"
+            }
+            "父程序寫入腳本，之後啟動解譯器子程序。子程序讀取同一路徑並成功建立 TCP 連線。環回連線須另有子程序設定登錄值及 DNS 查詢。" => {
+                "The parent process wrote a script, then launched an interpreter child process. The child process read the same path and established a TCP connection successfully. Loopback connections require additional child-process registry value settings and DNS queries."
+            }
+            "測試框架、安裝精靈和開發工具可能產生臨時腳本並連接本機服務。" => {
+                "Test frameworks, installation wizards, and development tools may generate temporary scripts and connect to local services."
+            }
+            "查核父程序用途、腳本路徑、相關機碼與連線。讀取腳本本身不能證明已執行或具有惡意。" => {
+                "Verify the parent process purpose, script path, related registry keys, and connections. Reading a script alone cannot prove it was executed or is malicious."
+            }
+            "Office 父程序啟動解譯器" => "Office parent process launched an interpreter",
+            "子程序成功建立非環回 TCP 連線" => {
+                "Child process established a non-loopback TCP connection successfully"
+            }
+            "同一程序亦有 DNS 查詢" => "The same process also made DNS queries",
+            "父程序寫入腳本後啟動解譯器" => {
+                "Parent process wrote a script, then launched an interpreter"
+            }
+            "子程序讀取同一路徑" => "Child process read the same path",
+            "連線限於本機環回介面" => {
+                "Connection limited to the local loopback interface"
+            }
+            "子程序連接非環回 TCP 端點" => {
+                "Child process connected to a non-loopback TCP endpoint"
+            }
+            "子程序成功設定登錄值" => "Child process set a registry value successfully",
+            "子程序發出 DNS 查詢" => "Child process issued DNS queries",
+            "讀取至少六份不同文件" => "Read at least six distinct documents",
+            "其後寫入封存檔路徑" => "Then wrote to an archive file path",
+            "再成功建立非環回 TCP 連線" => {
+                "Then established a non-loopback TCP connection successfully"
+            }
+            "成功設定 Run 或 RunOnce 的具名值" => {
+                "Set a named value under Run or RunOnce successfully"
+            }
+            "曾成功開啟或建立同一機碼" => {
+                "Previously opened or created the same registry key successfully"
+            }
+            "近期寫入程式檔或腳本" => "Recently wrote a program file or script",
+            "近期成功建立非環回 TCP 連線" => {
+                "Recently established a non-loopback TCP connection successfully"
+            }
+            "解譯器或傳輸工具成功建立非環回 TCP 連線" => {
+                "An interpreter or transfer tool established a non-loopback TCP connection successfully"
+            }
+            "其後向暫存或下載目錄寫入程式檔" => {
+                "Then wrote a program file to a temp or download directory"
+            }
+            "近期亦有 DNS 查詢" => "Also made DNS queries recently",
+            "同目錄至少八份不同文件寫入後要求改名" => {
+                "At least eight distinct documents in the same directory were written, then a rename was requested"
+            }
+            "同一時窗達十六份文件" => "Sixteen documents within the same time window",
+            "涉及至少三種文件副檔名" => "Involves at least three document extensions",
+            "同後綴至少十個不同長標籤" => {
+                "At least ten distinct long labels under the same suffix"
+            }
+            "觸發查詢為 TXT 類型" => "Triggered query is of TXT type",
+            other => other,
+        };
+        return escape(label);
+    }
+    val(v, key)
+}
+
+fn html(d: &Value, en: bool) -> String {
+    let back = back(en);
     let title = val(d, "title");
     let limited = array(d, "sessions")
         .iter()
         .filter(|s| s["limited"] == 1)
         .count();
     let scope = if limited > 0 {
-        format!(
-            "<p class=\"limit\">有 {limited} 個工作階段覆蓋受限，請核對來源統計。未見告警亦未能排除其他活動。</p>"
+        localized!(
+            en,
+            "<p class=\"limit\">有 {limited} 個工作階段覆蓋受限，請核對來源統計。未見告警亦未能排除其他活動。</p>",
+            "<p class=\"limit\">Limited coverage in {limited} session(s). Check source statistics. Other activity may have gone undetected.</p>"
         )
     } else {
-        "<p>只反映所選記錄。未見告警亦未能排除其他活動。</p>".to_owned()
+        (if en {"<p>Only selected records are shown. Absence of alerts cannot rule out other activity.</p>"} else {"<p>只反映所選記錄。未見告警亦未能排除其他活動。</p>"}).to_owned()
     };
-    let mut out = format!(
+    let mut out = localized!(
+        en,
         r#"<!doctype html><html lang="zh-HK"><meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
@@ -410,6 +612,14 @@ fn html(d: &Value) -> String {
 <div class="counts"><div><strong>{}</strong>工作階段</div><div><strong>{}</strong>事件（含封包）</div><div><strong>{}</strong>告警（含已抑制）</div><div><strong>{}</strong>封包</div></div>
 {scope}<p class="note">{}</p><p>所有時間為香港時間。告警、重複指標及程序配對均需覆核。報告不含封包原始位元組，仍可包含內部路徑、程序、位址及網域。分享前請先檢查。</p>
 <nav id="contents" tabindex="-1" aria-label="調查目錄">"#,
+        r#"<!doctype html><html lang="en"><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>{title}</title><style>{}</style><body>
+<header><b>SentinelTrace  /  Local investigation snapshot</b><span>v{} · {} HKT</span></header><h1>{title}</h1>
+<div class="counts"><div><strong>{}</strong>Sessions</div><div><strong>{}</strong>Events including packets</div><div><strong>{}</strong>Alerts including suppressed</div><div><strong>{}</strong>Packets</div></div>
+{scope}<p class="note">{}</p><p>All times are HKT. Verify alerts, shared indicators and process matches. Raw packet bytes are excluded. Check for internal paths, processes, addresses and domains before sharing.</p>
+<nav id="contents" tabindex="-1" aria-label="Contents">"#,
         include_str!("report.css"),
         val(d, "version"),
         val(d, "generated_hkt"),
@@ -420,57 +630,114 @@ fn html(d: &Value) -> String {
         val(d, "notes")
     );
     for (id, label, present) in [
-        ("sources", "來源", true),
-        ("intel", "威脅情報", d.get("intelligence").is_some()),
-        ("groups", "命中組別", d.get("intelligence").is_some()),
-        ("profiles", "程序信譽", !array(d, "profiles").is_empty()),
-        ("alerts", "告警", true),
-        ("evidence", "證據", true),
-        ("related", "跨階段線索", true),
-        ("pairs", "封包配對", true),
-        ("timeline", "時間線", true),
+        ("sources", (if en { "Sources" } else { "來源" }), true),
+        (
+            "intel",
+            (if en {
+                "Threat intelligence"
+            } else {
+                "威脅情報"
+            }),
+            d.get("intelligence").is_some(),
+        ),
+        (
+            "groups",
+            (if en { "Hit groups" } else { "命中組別" }),
+            d.get("intelligence").is_some(),
+        ),
+        (
+            "profiles",
+            (if en { "Reputation" } else { "程序信譽" }),
+            !array(d, "profiles").is_empty(),
+        ),
+        ("alerts", (if en { "Alerts" } else { "告警" }), true),
+        ("evidence", (if en { "Evidence" } else { "證據" }), true),
+        (
+            "related",
+            (if en {
+                "Shared leads"
+            } else {
+                "跨階段線索"
+            }),
+            true,
+        ),
+        (
+            "pairs",
+            (if en { "Packet matches" } else { "封包配對" }),
+            true,
+        ),
+        ("timeline", (if en { "Timeline" } else { "時間線" }), true),
     ] {
         if present {
             out.push_str(&format!(r##"<a href="#{id}">{label}</a>"##));
         }
     }
-    out.push_str("</nav><h2 id=\"sources\" tabindex=\"-1\">來源及完整性</h2>");
+    out.push_str(if en {
+        "</nav><h2 id=\"sources\" tabindex=\"-1\">Sources and integrity</h2>"
+    } else {
+        "</nav><h2 id=\"sources\" tabindex=\"-1\">來源及完整性</h2>"
+    });
     for s in array(d, "sessions") {
         let health = if s["limited"] == 1 {
-            "覆蓋受限"
+            if en {
+                "Limited coverage"
+            } else {
+                "覆蓋受限"
+            }
         } else if s["kind"] == "packet" {
-            "無核心丟包統計"
+            if en {
+                "No kernel loss statistics"
+            } else {
+                "無核心丟包統計"
+            }
         } else {
-            "未標示遺失"
+            if en {
+                "No loss flagged"
+            } else {
+                "未標示遺失"
+            }
         };
-        let coverage = coverage(s);
-        out.push_str(&format!("<article><b>S{}　{}</b>　·　{} / {}　·　{health}<p>{coverage}</p><p>{} 項事件　{} 項待覆核　最高 {} 分　{} 項配對　{} 項有歧義</p><code>SHA-256　{}</code><details><summary>來源統計</summary><pre>{}</pre></details></article>",
+        let coverage = coverage(en, s);
+        out.push_str(&localized!(en,"<article><b>S{}　{}</b>　·　{} / {}　·　{health}<p>{coverage}</p><p>{} 項事件　{} 項待覆核　最高 {} 分　{} 項配對　{} 項有歧義</p><code>SHA-256　{}</code><details><summary>來源統計</summary><pre>{}</pre></details></article>","<article><b>S{} {}</b> · {} / {} · {health}<p>{coverage}</p><p>{} events · {} pending · peak score {} · {} matched · {} ambiguous</p><code>SHA-256 {}</code><details><summary>Source statistics</summary><pre>{}</pre></details></article>",
          val(s,"id"),val(s,"label"),val(s,"kind"),val(s,"origin"),val(s,"events"),val(s,"active"),val(s,"peak"),val(s,"matched"),val(s,"ambiguous"),val(s,"digest"),escape(&serde_json::to_string_pretty(&s["health"]).unwrap_or_default())));
     }
-    out.push_str("<p>以上 SHA-256 涵蓋封存記錄及封包內容。下列各節標明列出及總計數量。</p>");
+    out.push_str(if en {"<p>Each SHA-256 digest above covers archived records and packet contents. Sections show displayed and total counts.</p>"} else {"<p>以上 SHA-256 涵蓋封存記錄及封包內容。下列各節標明列出及總計數量。</p>"});
     if let Some(hunt) = d.get("intelligence") {
         let stats = &hunt["stats"];
-        out.push_str(&format!("{BACK}<h2 id=\"intel\" tabindex=\"-1\">本機威脅情報</h2><code>情報包 SHA-256　{}</code><p>IOC 命中 {} 次　·　Sigma 命中 {} 次　·　資料不足 {} 次　·　未解碼封包 {} 個　·　來源受限 {}</p><p>以報告分析時啟用的情報重新比對，命中需人工覆核。每組最多列出首 6 項證據。不同規則可以命中同一項事件。</p>",
+        out.push_str(&localized!(en,"{back}<h2 id=\"intel\" tabindex=\"-1\">本機威脅情報</h2><code>情報包 SHA-256　{}</code><p>IOC 命中 {} 次　·　Sigma 命中 {} 次　·　資料不足 {} 次　·　未解碼封包 {} 個　·　來源受限 {}</p><p>以報告分析時啟用的情報重新比對，命中需人工覆核。每組最多列出首 6 項證據。不同規則可以命中同一項事件。</p>","{back}<h2 id=\"intel\" tabindex=\"-1\">Local intelligence</h2><code>Pack SHA-256 {}</code><p>IOC hits {} · Sigma hits {} · Insufficient data {} · Undecoded packets {}  · Limited sources {}</p><p>Rechecked with the active pack. Review each hit. Each group shows up to 6 evidence items. Different rules may match the same event.</p>",
             val(hunt,"pack_sha256"),val(stats,"ioc_hits"),val(stats,"sigma_hits"),val(stats,"unknown_evaluations"),val(stats,"undecoded_packets"),
-            if stats["source_limited"]==true{"是"}else{"未標示"}));
+            if stats["source_limited"]==true{if en {"Yes"} else {"是"}}else{if en {"Unspecified"} else {"未標示"}}));
         let rules = array(hunt, "rule_coverage");
         if !rules.is_empty() {
-            out.push_str("<details><summary>Sigma 規則覆蓋</summary><ul>");
+            out.push_str(if en {
+                "<details><summary>Sigma rule coverage</summary><ul>"
+            } else {
+                "<details><summary>Sigma 規則覆蓋</summary><ul>"
+            });
             for rule in rules {
                 let status = if rule["enabled"] == false {
-                    "已停用".to_string()
+                    (if en { "Disabled" } else { "已停用" }).to_string()
                 } else if rule["eligible"] == 0 {
-                    "沒有適用事件".to_string()
+                    (if en {
+                        "No applicable events"
+                    } else {
+                        "沒有適用事件"
+                    })
+                    .to_string()
                 } else {
-                    format!(
+                    localized!(
+                        en,
                         "{} 項適用，命中 {} 次，資料不足 {} 次",
+                        "{} applicable, hits {} hits, insufficient data {} times",
                         val(rule, "eligible"),
                         val(rule, "hits"),
                         val(rule, "unknown")
                     )
                 };
-                out.push_str(&format!(
+                out.push_str(&localized!(
+                    en,
                     "<li><code>{}</code>　{}　{status}</li>",
+                    "<li><code>{}</code> {} {status}</li>",
                     val(rule, "id"),
                     val(rule, "category")
                 ));
@@ -483,9 +750,10 @@ fn html(d: &Value) -> String {
                 .iter()
                 .map(|s| {
                     let id = s["sid"].as_i64().unwrap_or_default();
-                    s["seq"]
-                        .as_i64()
-                        .map_or_else(|| format!("S{id} 檔案分析"), |n| format!("S{id} #{n}"))
+                    s["seq"].as_i64().map_or_else(
+                        || localized!(en, "S{id} 檔案分析", "S{id} File analysis"),
+                        |n| format!("S{id} #{n}"),
+                    )
                 })
                 .collect::<Vec<_>>()
                 .join(", ")
@@ -493,107 +761,129 @@ fn html(d: &Value) -> String {
         }
         table(
             &mut out,
+            en,
             "groups",
-            "情報命中組別",
+            if en {
+                "Intelligence groups"
+            } else {
+                "情報命中組別"
+            },
             &hunt["group_count"],
             &rows,
             &[
-                ("編號", "id"),
-                ("類別", "kind"),
-                ("名稱或值", "title"),
-                ("優先級", "level"),
-                ("來源", "source"),
-                ("次數", "count"),
-                ("證據", "locations"),
+                ((if en { "ID" } else { "編號" }), "id"),
+                ((if en { "Category" } else { "類別" }), "kind"),
+                ((if en { "Name or value" } else { "名稱或值" }), "title"),
+                ((if en { "Priority" } else { "優先級" }), "level"),
+                ((if en { "Sources" } else { "來源" }), "source"),
+                ((if en { "Count" } else { "次數" }), "count"),
+                ((if en { "Evidence" } else { "證據" }), "locations"),
             ],
         );
-        out.push_str(&format!(
-            "<details><summary>情報依據及配對欄位</summary><pre>{}</pre></details>",
+        out.push_str(&localized!(en,"<details><summary>情報依據及配對欄位</summary><pre>{}</pre></details>","<details><summary>Intelligence basis and matched fields</summary><pre>{}</pre></details>",
             escape(&serde_json::to_string_pretty(hunt).unwrap_or_default())
         ));
     }
     if !array(d, "profiles").is_empty() {
-        out.push_str(BACK);
-        out.push_str("<h2 id=\"profiles\" tabindex=\"-1\">程序信譽及行為基線</h2><p>以下 SHA-256 來自監察前的磁碟檔案。簽署按當時本機信任設定驗證，沒有查詢網上撤銷狀態。分數表示覆核優先次序。只比較同版程式及收集模式中已確認的較早樣本，列出最多 32 項異常。</p>");
+        out.push_str(back);
+        out.push_str(if en {"<h2 id=\"profiles\" tabindex=\"-1\">Reputation and behavior baseline</h2><p>These SHA-256 hashes identify pre-capture files. Signatures use local trust without online revocation checks. Scores indicate review priority. Only earlier confirmed samples of the same build and mode are compared. Up to 32 anomalies shown.</p>"} else {"<h2 id=\"profiles\" tabindex=\"-1\">程序信譽及行為基線</h2><p>以下 SHA-256 來自監察前的磁碟檔案。簽署按當時本機信任設定驗證，沒有查詢網上撤銷狀態。分數表示覆核優先次序。只比較同版程式及收集模式中已確認的較早樣本，列出最多 32 項異常。</p>"});
         for p in array(d, "profiles") {
             let a = &p["assessment"];
             let b = &p["behavior"];
             let s = &a["signature"];
-            out.push_str(&format!("<article><b>S{}　{}　PID {}　·　{} 分</b><p>{}</p><code>SHA-256　{}</code><p>簽署　{} · {} · {}　　YARA　{} 項命中</p><p>基線　{} · {} 個樣本　　行為異常　{} 項</p>",
+            out.push_str(&localized!(en,"<article><b>S{}　{}　PID {}　·　{} 分</b><p>{}</p><code>SHA-256　{}</code><p>簽署　{} · {} · {}　　YARA　{} 項命中</p><p>基線　{} · {} 個樣本　　行為異常　{} 項</p>","<article><b>S{} {} PID {} · {} points</b><p>{}</p><code>SHA-256 {}</code><p>Signature {} · {} · {}  YARA {} hits</p><p>Baseline {} · {} samples  Behavior anomalies {} items</p>",
                 val(p,"sid"),val(&a["process"],"name"),val(&a["process"],"pid"),val(p,"score"),val(a,"path"),val(a,"sha256"),
                 val(s,"state"),val(s,"method"),val(s,"subject"),array(&a["yara"],"matches").len(),val(b,"state"),val(b,"samples"),val(b,"total")));
             for m in array(&a["yara"], "matches") {
-                out.push_str(&format!(
+                out.push_str(&localized!(
+                    en,
                     "<p>YARA　{} · {}</p>",
+                    "<p>YARA {} · {}</p>",
                     val(m, "source"),
                     val(m, "rule")
                 ));
             }
             for hit in array(b, "findings") {
                 let desc = if hit["code"] == "burst" {
-                    format!(
+                    localized!(
+                        en,
                         "5 秒內 {} 次，門檻 {} 次",
+                        "5 s window {} occurrences, threshold {} times",
                         val(hit, "observed"),
                         val(hit, "threshold")
                     )
                 } else {
-                    format!("首次觀察到 {}", val(hit, "value"))
+                    localized!(en, "首次觀察到 {}", "First seen {}", val(hit, "value"))
                 };
-                out.push_str(&format!(
+                out.push_str(&localized!(
+                    en,
                     "<p>S{} #{}　{}　{desc}</p>",
+                    "<p>S{} #{} {} {desc}</p>",
                     val(p, "sid"),
                     val(hit, "seq"),
                     val(hit, "kind")
                 ));
             }
-            out.push_str(&format!("<details><summary>檔案證據、評分及基線統計</summary><pre>{}</pre></details></article>",escape(&serde_json::to_string_pretty(p).unwrap_or_default())));
+            out.push_str(&localized!(en,"<details><summary>檔案證據、評分及基線統計</summary><pre>{}</pre></details></article>","<details><summary>File evidence, scoring and baseline</summary><pre>{}</pre></details></article>",escape(&serde_json::to_string_pretty(p).unwrap_or_default())));
         }
     }
-    out.push_str(&format!(
-        "{BACK}<h2 id=\"alerts\" tabindex=\"-1\">告警及覆核 <small>{} / {}</small></h2>",
+
+    out.push_str(&localized!(
+        en,
+        "{back}<h2 id=\"alerts\" tabindex=\"-1\">告警及覆核 <small>{} / {}</small></h2>",
+        "{back}<h2 id=\"alerts\" tabindex=\"-1\">Alert review <small>{} / {}</small></h2>",
         array(d, "findings").len(),
         d["alerts"]
     ));
     for a in array(d, "findings") {
         let state = if a["disposition"] == "active" {
-            "待覆核"
+            if en { "Pending review" } else { "待覆核" }
         } else {
-            "已抑制"
+            if en { "Suppressed" } else { "已抑制" }
         };
-        out.push_str(&format!("<article><b>{}　{}　{} 分　{state}</b><p>S{} #{}　{}　·　{} PID {}　·　{}</p><p>{}</p>",
-            val(a,"rule"),val(a,"title"),val(a,"score"),val(a,"sid"),val(a,"trigger_sequence"),val(a,"hkt"),val(a,"image"),val(a,"pid"),val(a,"technique_id"),val(a,"target")));
+        out.push_str(&localized!(en,"<article><b>{}　{}　{} 分　{state}</b><p>S{} #{}　{}　·　{} PID {}　·　{}</p><p>{}</p>","<article><b>{} {} {} points {state}</b><p>S{} #{} {} · {} PID {} · {}</p><p>{}</p>",
+            val(a,"rule"),localized_rule(a,"title",en),val(a,"score"),val(a,"sid"),val(a,"trigger_sequence"),val(a,"hkt"),val(a,"image"),val(a,"pid"),val(a,"technique_id"),val(a,"target")));
         for f in array(a, "factors") {
-            out.push_str(&format!(
+            out.push_str(&localized!(
+                en,
                 "<p>+{}　{}　<code>{}</code></p>",
+                "<p>+{} {} <code>{}</code></p>",
                 val(f, "points"),
-                val(f, "reason"),
+                localized_rule(f, "reason", en),
                 val(f, "sequences")
             ))
         }
-        out.push_str(&format!(
+        out.push_str(&localized!(
+            en,
             "<p>證據序號　{}　｜　程序身份 #{}</p><p>{} {}</p></article>",
+            "<p>Evidence sequence {}  ·  Process identity #{}</p><p>{} {}</p></article>",
             val(a, "evidence_sequences"),
             val(a, "actor_sequence"),
-            val(a, "benign"),
-            val(a, "review")
+            localized_rule(a, "benign", en),
+            localized_rule(a, "review", en)
         ))
     }
     let cols = [
-        ("階段", "sid"),
+        ((if en { "Session" } else { "階段" }), "sid"),
         ("#", "seq"),
-        ("時間", "hkt"),
-        ("程序", "image"),
+        ((if en { "Time" } else { "時間" }), "hkt"),
+        ((if en { "Process" } else { "程序" }), "image"),
         ("PID", "pid"),
-        ("操作", "event"),
-        ("目標", "detail"),
+        ((if en { "Operation" } else { "操作" }), "event"),
+        ((if en { "Target" } else { "目標" }), "detail"),
     ];
     table(
         &mut out,
+        en,
         "evidence",
         if d.get("intelligence").is_some() {
-            "告警及情報證據"
+            if en {
+                "Alert and intelligence evidence"
+            } else {
+                "告警及情報證據"
+            }
         } else {
-            "告警證據"
+            if en { "Alert evidence" } else { "告警證據" }
         },
         &json!(array(d, "evidence").len()),
         array(d, "evidence"),
@@ -601,48 +891,105 @@ fn html(d: &Value) -> String {
     );
     table(
         &mut out,
+        en,
         "related",
-        "跨工作階段線索",
+        if en {
+            "Cross-session leads"
+        } else {
+            "跨工作階段線索"
+        },
         &d["related"]["total"],
         array(&d["related"], "items"),
         &[
-            ("欄位", "kind"),
-            ("值", "value"),
-            ("不同來源", "sources"),
-            ("命中", "hits"),
-            ("各階段首項證據", "locations"),
+            ((if en { "Field" } else { "欄位" }), "kind"),
+            ((if en { "Value" } else { "值" }), "value"),
+            (
+                (if en {
+                    "Distinct sources"
+                } else {
+                    "不同來源"
+                }),
+                "sources",
+            ),
+            ((if en { "hits" } else { "命中" }), "hits"),
+            (
+                (if en {
+                    "First evidence per session"
+                } else {
+                    "各階段首項證據"
+                }),
+                "locations",
+            ),
         ],
     );
     table(
         &mut out,
+        en,
         "pairs",
-        "封包與程序配對",
+        if en {
+            "Packet and process correlation"
+        } else {
+            "封包與程序配對"
+        },
         &d["packets"],
         array(d, "pairings"),
         &[
-            ("階段", "sid"),
+            ((if en { "Session" } else { "階段" }), "sid"),
             ("#", "seq"),
-            ("協定及端點", "detail"),
-            ("狀態", "state"),
-            ("依據", "reason"),
-            ("觀察方式", "method"),
-            ("候選程序", "peer_image"),
+            (
+                (if en {
+                    "Protocol and endpoints"
+                } else {
+                    "協定及端點"
+                }),
+                "detail",
+            ),
+            ((if en { "State" } else { "狀態" }), "state"),
+            ((if en { "Basis" } else { "依據" }), "reason"),
+            (
+                (if en {
+                    "Observation method"
+                } else {
+                    "觀察方式"
+                }),
+                "method",
+            ),
+            (
+                (if en {
+                    "Candidate process"
+                } else {
+                    "候選程序"
+                }),
+                "peer_image",
+            ),
             ("PID", "peer_pid"),
-            ("證據階段", "peer_sid"),
-            ("事件", "peer_seq"),
-            ("差距 µs", "delta_us"),
+            (
+                (if en {
+                    "Evidence session"
+                } else {
+                    "證據階段"
+                }),
+                "peer_sid",
+            ),
+            ((if en { "Events" } else { "事件" }), "peer_seq"),
+            ((if en { "Delta µs" } else { "差距 µs" }), "delta_us"),
         ],
     );
-    out.push_str("<p>以協定、完整雙向端點及時間比對。TCP ETW ±2 秒，已核實 TCP 快照 ±500 毫秒，UDP ETW 另核對方向及 ±250 毫秒。差距為事件時間減封包時間。matched 代表單一候選，ambiguous 代表有歧義，unmatched 代表證據不足。未選取的階段不會顯示程序身份。重複名稱無法確認為同一程序。</p>");
+    out.push_str(if en {"<p>Match by protocol, endpoint pair and time. TCP ETW ±2 s, verified TCP snapshot ±500 ms, UDP ETW also checks direction within ±250 ms. Delta is event time minus packet time. A result of matched means one candidate, ambiguous means multiple candidates, and unmatched means insufficient evidence. Identities outside the selection are omitted. Matching names alone do not establish identity.</p>"} else {"<p>以協定、完整雙向端點及時間比對。TCP ETW ±2 秒，已核實 TCP 快照 ±500 毫秒，UDP ETW 另核對方向及 ±250 毫秒。差距為事件時間減封包時間。matched 代表單一候選，ambiguous 代表有歧義，unmatched 代表證據不足。未選取的階段不會顯示程序身份。重複名稱無法確認為同一程序。</p>"});
     table(
         &mut out,
+        en,
         "timeline",
-        "事件時間線",
+        if en {
+            "Event timeline"
+        } else {
+            "事件時間線"
+        },
         &d["events"],
         array(d, "timeline"),
         &cols,
     );
-    out.push_str(BACK);
-    out.push_str("<footer>告警依狀態及分數排列，最多 100 項。其餘依時間列出首 150 項事件、250 個封包，線索按不同來源數列首 100 項。目標摘要最長 512 字，程序名稱最長 256 字。請以工作階段 ID 及序號在本機查閱原始資料。</footer></body></html>");
+    out.push_str(back);
+    out.push_str(if en {"<footer>Alerts sorted by state and score, up to 100. Other sections show the first 150 events, 250 packets and the top 100 leads by distinct sources. Target summaries are limited to 512 characters and process names to 256 characters. Use session ID and sequence to inspect original records locally.</footer></body></html>"} else {"<footer>告警依狀態及分數排列，最多 100 項。其餘依時間列出首 150 項事件、250 個封包，線索按不同來源數列首 100 項。目標摘要最長 512 字，程序名稱最長 256 字。請以工作階段 ID 及序號在本機查閱原始資料。</footer></body></html>"});
     out
 }

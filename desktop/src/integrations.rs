@@ -85,7 +85,12 @@ impl Manager {
                 .endpoint
                 .as_ref()
                 .map(|(ep, _)| ep.clone())
-                .ok_or_else(|| invalid("請先套用接收端設定。"))
+                .ok_or_else(|| {
+                    invalid(crate::locale::label(
+                        "請先套用接收端設定。",
+                        "Apply receiver settings first.",
+                    ))
+                })
         };
         match action {
             Action::Configure { url, secret, mode } => {
@@ -123,10 +128,18 @@ impl Manager {
                     .preview
                     .take()
                     .filter(|(sid, _)| *sid == id)
-                    .ok_or_else(|| invalid("請先預覽目前工作階段的摘要。"))?;
+                    .ok_or_else(|| {
+                        invalid(crate::locale::label(
+                            "請先預覽目前工作階段的摘要。",
+                            "Preview the current session summary first.",
+                        ))
+                    })?;
                 Ok(("send", Box::new(move || endpoint.send(&summary))))
             }
-            _ => Err(invalid("工作階段已變更，請重新預覽。")),
+            _ => Err(invalid(crate::locale::label(
+                "工作階段已變更，請重新預覽。",
+                "Session changed. Please preview again.",
+            ))),
         }
     }
     pub fn handle(&self, action: Action, id: u64, current: &Shared, library: &Library) -> String {
@@ -143,10 +156,13 @@ impl Manager {
                             .spawn(move || mgr.run(kind, job))
                             .is_err()
                         {
-                            self.0
-                                .lock()
-                                .unwrap()
-                                .done(kind, Err(invalid("無法啟動通知工作。")));
+                            self.0.lock().unwrap().done(
+                                kind,
+                                Err(invalid(crate::locale::label(
+                                    "無法啟動通知工作。",
+                                    "Unable to start notification task.",
+                                ))),
+                            );
                         }
                     }
                 }
@@ -156,8 +172,13 @@ impl Manager {
         self.0.lock().unwrap().snapshot().to_string()
     }
     fn run(&self, kind: &str, job: Work) {
-        let outcome = std::panic::catch_unwind(std::panic::AssertUnwindSafe(job))
-            .unwrap_or_else(|_| Err(invalid("通知工作意外中止。")));
+        let outcome =
+            std::panic::catch_unwind(std::panic::AssertUnwindSafe(job)).unwrap_or_else(|_| {
+                Err(invalid(crate::locale::label(
+                    "通知工作意外中止。",
+                    "Notification task terminated unexpectedly.",
+                )))
+            });
         self.0.lock().unwrap().done(kind, outcome);
     }
 

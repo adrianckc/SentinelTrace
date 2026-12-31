@@ -114,10 +114,13 @@ summary{cursor:pointer;font-weight:600}summary+*{margin-top:10px!important}
  .actions,.review-bar{gap:8px}.solid,.outline{padding:8px 10px}.factor{gap:6px}
 }
 @media(max-width:348px){header svg{display:none}#filters input{max-width:100%}#views{gap:11px}#views button{font-size:16px}}
+header #language{font:inherit;border-radius:5px;border:1px solid #7da4a9;padding:6px;color:white;background:#102536}
+@media(max-width:540px){header{flex-wrap:wrap;height:auto;padding-block:10px}header small,header svg{display:none}header b{flex:1}header button,header .sample{margin:0;padding:7px 5px}}
 </style>
 <header>
 <svg width="30" height="32" viewBox="0 0 32 32" fill="none" stroke="#8de6d3" stroke-width="2"><path d="M16 2 29 7v9q0 8-13 14Q3 24 3 16V7Z"/><path d="M6 16h6l3-7 3 13 3-6h5"/></svg>
 <b>SentinelTrace</b><small>v1.0.0　 /　 離線檢視器</small>
+<select id="language" aria-label="Language / 語言"><option value="en">EN</option><option value="zh-HK">繁中</option></select>
 <button id="sample" class="sample">示例</button><button id="open">開啟 JSONL</button><input id="file" type="file" accept=".jsonl,.ndjson,.txt" hidden>
 </header>
 <main>
@@ -159,7 +162,198 @@ summary{cursor:pointer;font-weight:600}summary+*{margin-top:10px!important}
 <script id="example" type="application/json">[{"event":"timeline_start","root_pid":1000,"event_unix_us":1798509600000000,"scope":"subtree","sample":"redacted-excerpt"},{"sequence":1,"category":"process","event":"process_present","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600000000,"late":false,"exit_code":null},{"sequence":2,"category":"file","event":"file_write","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600064159,"late":false,"path":"C:\\Lab\\control\\example-00.txt","bytes":38},{"sequence":3,"category":"file","event":"file_rename_request","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600064659,"late":false,"path":"C:\\Lab\\control\\example-00.txt","bytes":null},{"sequence":4,"category":"file","event":"file_write","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600066405,"late":false,"path":"C:\\Lab\\control\\example-01.txt","bytes":38},{"sequence":5,"category":"file","event":"file_rename_request","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600066891,"late":false,"path":"C:\\Lab\\control\\example-01.txt","bytes":null},{"sequence":6,"category":"file","event":"file_write","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600068420,"late":false,"path":"C:\\Lab\\control\\example-02.txt","bytes":38},{"sequence":7,"category":"file","event":"file_rename_request","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600068900,"late":false,"path":"C:\\Lab\\control\\example-02.txt","bytes":null},{"sequence":8,"category":"file","event":"file_write","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600070609,"late":false,"path":"C:\\Lab\\control\\example-03.txt","bytes":38},{"sequence":9,"category":"file","event":"file_rename_request","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600071085,"late":false,"path":"C:\\Lab\\control\\example-03.txt","bytes":null},{"sequence":10,"category":"file","event":"file_write","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600072632,"late":false,"path":"C:\\Lab\\control\\example-04.txt","bytes":38},{"sequence":11,"category":"file","event":"file_rename_request","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600073171,"late":false,"path":"C:\\Lab\\control\\example-04.txt","bytes":null},{"sequence":12,"category":"file","event":"file_write","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600074774,"late":false,"path":"C:\\Lab\\control\\example-05.txt","bytes":38},{"sequence":13,"category":"file","event":"file_rename_request","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600075270,"late":false,"path":"C:\\Lab\\control\\example-05.txt","bytes":null},{"sequence":14,"category":"file","event":"file_write","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600076973,"late":false,"path":"C:\\Lab\\control\\example-06.txt","bytes":38},{"sequence":15,"category":"file","event":"file_rename_request","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600077478,"late":false,"path":"C:\\Lab\\control\\example-06.txt","bytes":null},{"sequence":16,"category":"file","event":"file_write","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600079444,"late":false,"path":"C:\\Lab\\batch\\example-00.txt","bytes":38},{"sequence":17,"category":"file","event":"file_rename_request","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600079937,"late":false,"path":"C:\\Lab\\batch\\example-00.txt","bytes":null},{"sequence":18,"category":"file","event":"file_write","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600082046,"late":false,"path":"C:\\Lab\\batch\\example-01.txt","bytes":38},{"sequence":19,"category":"file","event":"file_rename_request","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600082632,"late":false,"path":"C:\\Lab\\batch\\example-01.txt","bytes":null},{"sequence":20,"category":"file","event":"file_write","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600084329,"late":false,"path":"C:\\Lab\\batch\\example-02.txt","bytes":38},{"sequence":21,"category":"file","event":"file_rename_request","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600085002,"late":false,"path":"C:\\Lab\\batch\\example-02.txt","bytes":null},{"sequence":22,"category":"file","event":"file_write","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600086838,"late":false,"path":"C:\\Lab\\batch\\example-03.txt","bytes":38},{"sequence":23,"category":"file","event":"file_rename_request","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600087524,"late":false,"path":"C:\\Lab\\batch\\example-03.txt","bytes":null},{"sequence":24,"category":"file","event":"file_write","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600089267,"late":false,"path":"C:\\Lab\\batch\\example-04.txt","bytes":38},{"sequence":25,"category":"file","event":"file_rename_request","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600089931,"late":false,"path":"C:\\Lab\\batch\\example-04.txt","bytes":null},{"sequence":26,"category":"file","event":"file_write","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600092023,"late":false,"path":"C:\\Lab\\batch\\example-05.txt","bytes":38},{"sequence":27,"category":"file","event":"file_rename_request","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600092736,"late":false,"path":"C:\\Lab\\batch\\example-05.txt","bytes":null},{"sequence":28,"category":"file","event":"file_write","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600094980,"late":false,"path":"C:\\Lab\\batch\\example-06.txt","bytes":38},{"sequence":29,"category":"file","event":"file_rename_request","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600095733,"late":false,"path":"C:\\Lab\\batch\\example-06.txt","bytes":null},{"sequence":30,"category":"file","event":"file_write","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600097792,"late":false,"path":"C:\\Lab\\batch\\example-07.txt","bytes":38},{"sequence":31,"category":"file","event":"file_rename_request","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600098452,"late":false,"path":"C:\\Lab\\batch\\example-07.txt","bytes":null},{"event":"alert","alert_id":"ST-003-1798509600098452-31","rule_id":"ST-003","title":"多份文件寫入後密集要求改名","technique_id":"T1486","technique":"Data Encrypted for Impact","reference":"https://attack.mitre.org/techniques/T1486/","window_s":15,"condition":"同一程序在同一目錄內先寫入再要求重新命名至少 8 個不同的文件路徑。","benign":"批量轉檔、同步或備份軟件亦會集中改名。","review":"檢查變更是否獲授權，抽查文件可讀性及備份狀態。改名要求不能證明改名成功或檔案已被加密。","event_unix_us":1798509600098452,"trigger_sequence":31,"actor_sequence":1,"actor":{"pid":1000,"parent_pid":0,"name":"python.exe","birth":"seq:101","parent_birth":null,"depth":0},"target":"c:\\lab\\batch","score":55,"severity":"medium","factors":[{"points":55,"reason":"同目錄至少八份不同文件寫入後要求改名","sequences":[16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31]}],"evidence_sequences":[16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31],"disposition":"active","exception":null},{"sequence":32,"category":"file","event":"file_write","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600100536,"late":false,"path":"C:\\Lab\\batch\\example-08.txt","bytes":38},{"sequence":33,"category":"file","event":"file_rename_request","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600101195,"late":false,"path":"C:\\Lab\\batch\\example-08.txt","bytes":null},{"sequence":34,"category":"file","event":"file_write","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600103172,"late":false,"path":"C:\\Lab\\batch\\example-09.txt","bytes":38},{"sequence":35,"category":"file","event":"file_rename_request","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600103790,"late":false,"path":"C:\\Lab\\batch\\example-09.txt","bytes":null},{"sequence":36,"category":"file","event":"file_write","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600105512,"late":false,"path":"C:\\Lab\\batch\\example-10.txt","bytes":38},{"sequence":37,"category":"file","event":"file_rename_request","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600105993,"late":false,"path":"C:\\Lab\\batch\\example-10.txt","bytes":null},{"sequence":38,"category":"file","event":"file_write","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600107377,"late":false,"path":"C:\\Lab\\batch\\example-11.txt","bytes":38},{"sequence":39,"category":"file","event":"file_rename_request","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600107892,"late":false,"path":"C:\\Lab\\batch\\example-11.txt","bytes":null},{"sequence":40,"category":"file","event":"file_write","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600109250,"late":false,"path":"C:\\Lab\\batch\\example-12.txt","bytes":38},{"sequence":41,"category":"file","event":"file_rename_request","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600109764,"late":false,"path":"C:\\Lab\\batch\\example-12.txt","bytes":null},{"sequence":42,"category":"file","event":"file_write","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600111198,"late":false,"path":"C:\\Lab\\batch\\example-13.txt","bytes":38},{"sequence":43,"category":"file","event":"file_rename_request","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600111647,"late":false,"path":"C:\\Lab\\batch\\example-13.txt","bytes":null},{"sequence":44,"category":"file","event":"file_write","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600113878,"late":false,"path":"C:\\Lab\\batch\\example-14.txt","bytes":38},{"sequence":45,"category":"file","event":"file_rename_request","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600114474,"late":false,"path":"C:\\Lab\\batch\\example-14.txt","bytes":null},{"sequence":46,"category":"file","event":"file_write","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600116215,"late":false,"path":"C:\\Lab\\batch\\example-15.txt","bytes":38},{"sequence":47,"category":"file","event":"file_rename_request","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600116772,"late":false,"path":"C:\\Lab\\batch\\example-15.txt","bytes":null},{"event":"alert","alert_id":"ST-003-1798509600116772-47","rule_id":"ST-003","title":"多份文件寫入後密集要求改名","technique_id":"T1486","technique":"Data Encrypted for Impact","reference":"https://attack.mitre.org/techniques/T1486/","window_s":15,"condition":"同一程序在同一目錄內先寫入再要求重新命名至少 8 個不同的文件路徑。","benign":"批量轉檔、同步或備份軟件亦會集中改名。","review":"檢查變更是否獲授權，抽查文件可讀性及備份狀態。改名要求不能證明改名成功或檔案已被加密。","event_unix_us":1798509600116772,"trigger_sequence":47,"actor_sequence":1,"actor":{"pid":1000,"parent_pid":0,"name":"python.exe","birth":"seq:101","parent_birth":null,"depth":0},"target":"c:\\lab\\batch","score":80,"severity":"high","factors":[{"points":55,"reason":"同目錄至少八份不同文件寫入後要求改名","sequences":[32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47]},{"points":25,"reason":"同一時窗達十六份文件","sequences":[16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47]}],"evidence_sequences":[16,17,18,19,20,21,22,23,24,25,26,27,28,29,30,31,32,33,34,35,36,37,38,39,40,41,42,43,44,45,46,47],"disposition":"active","exception":null},{"sequence":48,"category":"file","event":"file_write","actor":{"name":"python.exe","pid":1000,"birth":"seq:101","parent_pid":0,"parent_birth":null,"depth":0},"pid":1000,"event_unix_us":1798509600119044,"late":false,"path":"C:\\Lab\\handoff.py","bytes":4096},{"sequence":49,"category":"process","event":"process_start","actor":{"name":"python.exe","pid":1001,"birth":"seq:102","parent_pid":1000,"parent_birth":"seq:101","depth":1},"pid":1001,"event_unix_us":1798509600120548,"late":false,"exit_code":null},{"sequence":50,"category":"file","event":"file_read","actor":{"name":"python.exe","pid":1001,"birth":"seq:102","parent_pid":1000,"parent_birth":"seq:101","depth":1},"pid":1001,"event_unix_us":1798509600195971,"late":false,"path":"C:\\Lab\\handoff.py","bytes":128},{"sequence":51,"category":"file","event":"file_create","actor":{"name":"python.exe","pid":1001,"birth":"seq:102","parent_pid":1000,"parent_birth":"seq:101","depth":1},"pid":1001,"event_unix_us":1798509600196173,"late":false,"path":"C:\\Lab\\child.txt","bytes":null},{"sequence":52,"category":"file","event":"file_write","actor":{"name":"python.exe","pid":1001,"birth":"seq:102","parent_pid":1000,"parent_birth":"seq:101","depth":1},"pid":1001,"event_unix_us":1798509600196278,"late":false,"path":"C:\\Lab\\child.txt","bytes":33},{"sequence":53,"category":"file","event":"file_read","actor":{"name":"python.exe","pid":1001,"birth":"seq:102","parent_pid":1000,"parent_birth":"seq:101","depth":1},"pid":1001,"event_unix_us":1798509600197238,"late":false,"path":"C:\\Lab\\child.txt","bytes":64},{"sequence":54,"category":"file","event":"file_rename_request","actor":{"name":"python.exe","pid":1001,"birth":"seq:102","parent_pid":1000,"parent_birth":"seq:101","depth":1},"pid":1001,"event_unix_us":1798509600197480,"late":false,"path":"C:\\Lab\\child.txt","bytes":null},{"sequence":55,"category":"file","event":"file_rename","actor":{"name":"python.exe","pid":1001,"birth":"seq:102","parent_pid":1000,"parent_birth":"seq:101","depth":1},"pid":1001,"event_unix_us":1798509600197487,"late":false,"path":"C:\\Lab\\child.renamed","bytes":null},{"sequence":56,"category":"file","event":"file_delete","actor":{"name":"python.exe","pid":1001,"birth":"seq:102","parent_pid":1000,"parent_birth":"seq:101","depth":1},"pid":1001,"event_unix_us":1798509600198592,"late":false,"path":"C:\\Lab\\child.renamed","bytes":null},{"sequence":57,"category":"registry","event":"registry_create","actor":{"name":"python.exe","pid":1001,"birth":"seq:102","parent_pid":1000,"parent_birth":"seq:101","depth":1},"pid":1001,"event_unix_us":1798509600198770,"late":false,"key":"HKCU\\Software\\SentinelTraceLab","key_source":"base_object","status":0,"value_name":null},{"sequence":58,"category":"registry","event":"registry_set_value","actor":{"name":"python.exe","pid":1001,"birth":"seq:102","parent_pid":1000,"parent_birth":"seq:101","depth":1},"pid":1001,"event_unix_us":1798509600198857,"late":false,"key":"HKCU\\Software\\SentinelTraceLab","key_source":"key_object","status":0,"value_name":"TestLabel"},{"sequence":59,"category":"registry","event":"registry_query_value","actor":{"name":"python.exe","pid":1001,"birth":"seq:102","parent_pid":1000,"parent_birth":"seq:101","depth":1},"pid":1001,"event_unix_us":1798509600198866,"late":false,"key":"HKCU\\Software\\SentinelTraceLab","key_source":"key_object","status":0,"value_name":"TestLabel"},{"sequence":60,"category":"registry","event":"registry_delete_value","actor":{"name":"python.exe","pid":1001,"birth":"seq:102","parent_pid":1000,"parent_birth":"seq:101","depth":1},"pid":1001,"event_unix_us":1798509600198905,"late":false,"key":"HKCU\\Software\\SentinelTraceLab","key_source":"key_object","status":0,"value_name":"TestLabel"},{"sequence":61,"category":"registry","event":"registry_delete","actor":{"name":"python.exe","pid":1001,"birth":"seq:102","parent_pid":1000,"parent_birth":"seq:101","depth":1},"pid":1001,"event_unix_us":1798509600198956,"late":false,"key":"HKCU\\Software\\SentinelTraceLab","key_source":"key_object","status":0,"value_name":null},{"sequence":62,"category":"dns","event":"etw_dns_query","actor":{"name":"python.exe","pid":1001,"birth":"seq:102","parent_pid":1000,"parent_birth":"seq:101","depth":1},"pid":1001,"event_unix_us":1798509600205280,"late":false,"query":"localhost","qtype":28,"status":null},{"sequence":63,"category":"network","event":"etw_tcp_connect","actor":{"name":"python.exe","pid":1001,"birth":"seq:102","parent_pid":1000,"parent_birth":"seq:101","depth":1},"pid":1001,"event_unix_us":1798509600209908,"late":false,"local":"127.0.0.1:51001","remote":"127.0.0.1:51002","status":0,"bytes":null,"process_start_key":null},{"event":"alert","alert_id":"ST-007-1798509600209908-63","rule_id":"ST-007","title":"子程序讀取父程序新寫入的腳本後連線","technique_id":"T1059","technique":"Command and Scripting Interpreter","reference":"https://attack.mitre.org/techniques/T1059/","window_s":90,"condition":"父程序寫入腳本，之後啟動解譯器子程序。子程序讀取同一路徑並成功建立 TCP 連線。環回連線須另有子程序設定登錄值及 DNS 查詢。","benign":"測試框架、安裝精靈和開發工具可能產生臨時腳本並連接本機服務。","review":"查核父程序用途、腳本路徑、相關機碼與連線。讀取腳本本身不能證明已執行或具有惡意。","event_unix_us":1798509600209908,"trigger_sequence":63,"actor_sequence":49,"actor":{"pid":1001,"parent_pid":1000,"name":"python.exe","birth":"seq:102","parent_birth":"seq:101","depth":1},"target":"c:\\lab\\handoff.py -> 127.0.0.1:51002","score":35,"severity":"low","factors":[{"points":10,"reason":"父程序寫入腳本後啟動解譯器","sequences":[48,49]},{"points":10,"reason":"子程序讀取同一路徑","sequences":[50]},{"points":5,"reason":"連線限於本機環回介面","sequences":[63]},{"points":5,"reason":"子程序成功設定登錄值","sequences":[58]},{"points":5,"reason":"子程序發出 DNS 查詢","sequences":[62]}],"evidence_sequences":[48,49,50,58,62,63],"disposition":"active","exception":null},{"sequence":64,"category":"process","event":"process_exit","actor":{"name":"python.exe","pid":1001,"birth":"seq:102","parent_pid":1000,"parent_birth":"seq:101","depth":1},"pid":1001,"event_unix_us":1798509601777202,"late":false,"exit_code":0},{"active":3,"alerts":3,"coverage_limited":false,"duplicates":7,"event":"detection_stats","evictions":0,"exceptions_loaded":0,"identity_skipped":0,"late_skipped":0,"max_active_score":80,"oversized_skipped":0,"ruleset":"1.0.0","source_loss":false,"suppressed":0,"unresolved_skipped":0},{"buffers_lost":0,"event":"timeline_stats","events":64,"events_lost":0,"late":0,"queue_dropped":0}]</script>
 <script>
 'use strict';
-const $=id=>document.getElementById(id), labels={all:'全部',process:'程序',network:'網絡',dns:'DNS',file:'檔案',registry:'登錄檔'};
+// Only translate fixed UI text and known rule descriptions. Leave raw records intact.
+const english = {
+ "SentinelTrace · 偵測告警及事件時間線": "SentinelTrace · Alerts and timeline",
+ "v1.0.0　 /　 離線檢視器": "Offline viewer",
+ "示例": "Demo",
+ "開啟 JSONL": "Open JSONL",
+ "程序樹": "Process Tree",
+ "按程序篩選同一次執行嘅活動。": "Select a process to see one instance.",
+ "風險分數用嚟排查先後。": "Use risk scores to prioritize review.",
+ "檔案只在本頁讀取。打開 MITRE 連結會前往外部網站。": "Files stay in this page. MITRE links open an external site.",
+ "偵測告警": "Alerts",
+ "事件時間線": "Timeline",
+ "全部狀態": "Any status",
+ "待覆核": "Pending",
+ "已抑制": "Suppressed",
+ "返回告警": "Back to alerts",
+ "顯示全部事件": "Show all events",
+ "序號": "No.",
+ "香港時間": "Time (HKT)",
+ "類別": "Category",
+ "事件": "Action",
+ "目標及詳情": "Target and details",
+ "上一頁": "Previous",
+ "下一頁": "Next",
+ "搜尋告警": "Search alerts",
+ "搜尋規則、ATT&CK、程序或目標": "Rule, ATT&CK, process or target",
+ "告警狀態": "Alert status",
+ "風險排序": "Alerts by risk",
+ "告警詳情": "Alert details",
+ "事件類別": "Event categories",
+ "搜尋序號、PID、路徑、機碼、IP 或域名": "Sequence, PID, path, key, IP or domain",
+ "搜尋事件": "Search events",
+ "全部": "All",
+ "程序": "Process",
+ "網絡": "Network",
+ "檔案": "Files",
+ "登錄檔": "Registry",
+ "  ·  父 PID ": "  ·  Parent PID ",
+ "路徑未知": "Unknown path",
+ "機碼未知": "Unknown key",
+ "低": "Low",
+ "中": "Medium",
+ "高": "High",
+ "嚴重": "Critical",
+ "事件序號、告警欄位或證據引用不一致。請核對來源，再用 --analyze 重算。": "Inconsistent sequence, alert or evidence reference. Check the source and run --analyze again.",
+ "偵測統計與告警不一致。請用 --analyze 重新分析。": "Alert counts do not match the report. Run --analyze again.",
+ "資料覆蓋統計不一致。請用 --analyze 重新分析。": "Coverage counts are inconsistent. Run --analyze again.",
+ "實機節錄，識別資料及時間已代換": "Sample with identifiers and timestamps replaced",
+ "未見相符嘅結束統計或連續序號，記錄可能不完整": "Missing end statistics or sequence gaps. Data may be incomplete.",
+ "遲到 ": "Late ",
+ "　事件遺失 ": " · Events lost ",
+ "　緩衝區遺失 ": " · Buffers lost ",
+ "　佇列丟棄 ": " · Queue drops ",
+ " 個程序　·　": " processes · ",
+ "　·　未有偵測報告，可用 --analyze 分析": " · No detection report. Run --analyze to create one.",
+ "偵測報告未完整，暫停匯出例外": "Incomplete report. Exception export is unavailable.",
+ "路徑或名稱不明": "Unknown path or name",
+ "程序身份不明": "Unknown process identity",
+ "遲到略過": "Late events skipped",
+ "欄位過長": "Oversized fields",
+ "容量限制移除": "Evictions",
+ "偵測覆蓋有限": "Limited detection coverage",
+ " 分　·　": " points · ",
+ " 項證據": " evidence items",
+ "建立誤報例外": "Create a false-positive exception",
+ "只適用於 ": "Only for ",
+ " 同完全相符嘅目標，最高 ": " and this exact target, up to ",
+ " 分。檔名無法驗證簽署。請先核實來源。": " points. A filename cannot confirm a signature. Verify the source first.",
+ "覆核原因": "Review reason",
+ "記錄獲核准嘅工作或變更編號，避免填寫敏感資料": "Enter the approved task or change ID. Avoid sensitive details.",
+ "有效期": "Valid for",
+ " 日": " days",
+ "下載例外 JSON": "Download exception JSON",
+ "下載只包含呢一條例外。下次使用 --exceptions 載入先會生效。": "Only this exception is included. Load it with --exceptions to apply it next time.",
+ "報告未完整，或程序／目標欄位不適合用作精確例外。": "Incomplete report or unsuitable process or target for an exact exception.",
+ "請填寫一行原因，最多 512 UTF-8 bytes。": "Enter a single line of up to 512 UTF-8 bytes.",
+ "已要求下載。保留原有告警，下次可用 --exceptions ": "Download requested. The alert is unchanged. Reassess with --exceptions ",
+ " 重新評估。": ".",
+ "呢份時間線未有偵測結果。可用以下指令加入告警同證據。": "No detection results. Run the following command to add alerts and evidence.",
+ "今次冇規則命中。請同時檢查資料覆蓋同時間線。": "No rules matched. Check coverage and the timeline.",
+ "試下改變程序、狀態或搜尋條件。": "Try another process, status or search term.",
+ " 秒內": " s window",
+ "　·　觸發事件 #": " · Trigger event #",
+ "已抑制　·　": "Suppressed · ",
+ "　·　最高 ": " · Up to ",
+ " HKT 到期": " HKT expiry",
+ "風險評分": "Risk score",
+ " 項 ›": " events ›",
+ "查看呢項加分嘅證據": "View supporting events",
+ "查看全部 ": "View all ",
+ " 項證據 →": " evidence items →",
+ "可能嘅正常原因": "Possible benign causes",
+ "建議核對": "What to check",
+ "完整告警 JSON": "Raw alert JSON",
+ " 待覆核　": " pending · ",
+ " 已抑制": " suppressed",
+ "　全檔合併 ": " · Merged ",
+ " 次重複": " duplicates",
+ "再顯示 100 項": "Show 100 more",
+ "未有偵測報告": "No detection report",
+ "沒有符合條件嘅告警": "No matching alerts",
+ "示例　/　受控測試": "Demo / Controlled test",
+ "需要一份 SentinelTrace 時間線。": "A SentinelTrace timeline is required.",
+ "需要 SentinelTrace v0.3 或 v0.4 時間線 JSONL。": "Expected SentinelTrace v0.3 or v0.4 timeline JSONL.",
+ "全部程序": "All processes",
+ " 項事件": " events",
+ "沒有符合條件嘅事件": "No matching events",
+ "檔案超過 32 MiB。請縮短監察時間或指定 PID。": "File exceeds 32 MiB. Shorten the capture or specify a PID.",
+ "未能載入，仍顯示原有資料。": "Cannot load file. Previous data retained. ",
+ "JSONL 格式錯誤。": "Invalid JSONL.",
+ "Office 啟動的命令解譯器連接網絡": "Office-launched command interpreter connects to network",
+ "已核對 Office 父程序，解譯器子程序啟動後成功建立非環回 TCP 連線。": "Office parent process verified; interpreter child process successfully established a non-loopback TCP connection after launch.",
+ "企業範本、增益集或核准的文件自動化也可能啟動解譯器。": "Enterprise templates, add-ins, or approved document automation may also launch an interpreter.",
+ "核對文件來源、父子程序和目的地。沒有命令列，無法單憑事件判斷執行內容。": "Verify document origin, parent-child process, and destination. Without a command line, the executed content cannot be determined from the event alone.",
+ "登入自動啟動機碼被設定": "Logon auto-start registry key set",
+ "成功開啟同一 Run 或 RunOnce 機碼或寫入可執行檔案後，成功設定啟動值。": "An autostart value was successfully set after the same Run or RunOnce key was opened or an executable file was written.",
+ "安裝、更新程式及用戶設定的登入項目均可更改啟動值。": "Installers, updaters, and user-configured logon items can all modify autostart values.",
+ "核對機碼、值名稱、程式簽署及變更紀錄。未收集值內容，不能斷言啟動值指向某個檔案。": "Verify the key, value name, program signature, and change history. Value content was not collected, so the autostart value cannot be asserted to point to a specific file.",
+ "多份文件寫入後密集要求改名": "Burst of rename requests after multiple writes",
+ "同一程序在同一目錄內先寫入再要求重新命名至少 8 個不同的文件路徑。": "The same process wrote then requested renaming of at least 8 distinct document paths within the same directory.",
+ "批量轉檔、同步或備份軟件亦會集中改名。": "Batch conversion, sync, or backup software also performs concentrated renames.",
+ "檢查變更是否獲授權，抽查文件可讀性及備份狀態。改名要求不能證明改名成功或檔案已被加密。": "Check whether the changes are authorized and spot-check document readability and backup status. Rename requests do not prove the rename succeeded or that files were encrypted.",
+ "讀取多份文件並寫入封存檔後連線": "Reads multiple documents, writes an archive file, then connects",
+ "同一程序讀取至少 6 個不同文件路徑，再寫入封存副檔名的檔案，隨後成功連接非環回 TCP 端點。": "The same process read at least 6 distinct file paths, then wrote a file with an archive extension, and subsequently connected successfully to a non-loopback TCP endpoint.",
+ "備份、匯出報告或上載附件可能出現相同行為。": "Backup, report export, or attachment upload may show the same behavior.",
+ "核對操作時間、文件清單及目的地。檔名及連線無法證明封存內容或檔案曾經外傳。": "Verify the operation time, file list, and destination. File names and connections cannot prove archive contents or that files were exfiltrated.",
+ "同一網域出現多個不同的長查詢標籤": "Multiple distinct long query labels under the same domain",
+ "同一程序向同一後綴查詢至少 10 個不同首段，每段至少 32 個字元並有至少 8 種字元。": "The same process queried at least 10 distinct first segments under the same suffix, each at least 32 characters with at least 8 character types.",
+ "內容分發、追蹤代碼或裝置管理平台可使用動態子網域。": "CDNs, tracking codes, or device management platforms may use dynamic subdomains.",
+ "檢查查詢來源及網域用途。DNS Client 事件可能來自快取，不能證明存在指令通道。": "Check the query source and domain purpose. DNS Client events may come from cache and cannot prove a command-and-control channel.",
+ "解譯器或傳輸工具連線後寫入程式檔": "An interpreter or transfer tool wrote a program file after connecting",
+ "解譯器或傳輸工具成功建立非環回 TCP 連線，再向 Temp、Tmp 或 Downloads 目錄寫入可執行檔案或腳本。": "An interpreter or transfer tool established a non-loopback TCP connection, then wrote an executable or script to a Temp, Tmp, or Downloads directory.",
+ "套件管理、安裝程式及開發流程可下載或產生程式檔。": "Package managers, installers, and development workflows may download or generate program files.",
+ "查核來源、預期版本和檔案簽署。時間相近不能證明資料由該連線傳入。": "Verify the source, expected version, and file signature. Close timing cannot prove data arrived over that connection.",
+ "子程序讀取父程序新寫入的腳本後連線": "Child reads a new parent script and connects",
+ "父程序寫入腳本，之後啟動解譯器子程序。子程序讀取同一路徑並成功建立 TCP 連線。環回連線須另有子程序設定登錄值及 DNS 查詢。": "The parent process wrote a script, then launched an interpreter child process. The child process read the same path and established a TCP connection successfully. Loopback connections require additional child-process registry value settings and DNS queries.",
+ "測試框架、安裝精靈和開發工具可能產生臨時腳本並連接本機服務。": "Test frameworks, installation wizards, and development tools may generate temporary scripts and connect to local services.",
+ "查核父程序用途、腳本路徑、相關機碼與連線。讀取腳本本身不能證明已執行或具有惡意。": "Verify the parent process purpose, script path, related registry keys, and connections. Reading a script alone cannot prove it was executed or is malicious.",
+ "Office 父程序啟動解譯器": "Office parent process launched an interpreter",
+ "子程序成功建立非環回 TCP 連線": "Child process established a non-loopback TCP connection successfully",
+ "同一程序亦有 DNS 查詢": "The same process also made DNS queries",
+ "父程序寫入腳本後啟動解譯器": "Parent process wrote a script, then launched an interpreter",
+ "子程序讀取同一路徑": "Child process read the same path",
+ "連線限於本機環回介面": "Connection limited to the local loopback interface",
+ "子程序連接非環回 TCP 端點": "Child process connected to a non-loopback TCP endpoint",
+ "子程序成功設定登錄值": "Child process set a registry value successfully",
+ "子程序發出 DNS 查詢": "Child process issued DNS queries",
+ "讀取至少六份不同文件": "Read at least six distinct documents",
+ "其後寫入封存檔路徑": "Then wrote to an archive file path",
+ "再成功建立非環回 TCP 連線": "Then established a non-loopback TCP connection successfully",
+ "成功設定 Run 或 RunOnce 的具名值": "Set a named value under Run or RunOnce successfully",
+ "曾成功開啟或建立同一機碼": "Previously opened or created the same registry key successfully",
+ "近期寫入程式檔或腳本": "Recently wrote a program file or script",
+ "近期成功建立非環回 TCP 連線": "Recently established a non-loopback TCP connection successfully",
+ "解譯器或傳輸工具成功建立非環回 TCP 連線": "An interpreter or transfer tool established a non-loopback TCP connection successfully",
+ "其後向暫存或下載目錄寫入程式檔": "Then wrote a program file to a temp or download directory",
+ "近期亦有 DNS 查詢": "Also made DNS queries recently",
+ "同目錄至少八份不同文件寫入後要求改名": "At least eight distinct documents in the same directory were written, then a rename was requested",
+ "同一時窗達十六份文件": "Sixteen documents within the same time window",
+ "涉及至少三種文件副檔名": "Involves at least three document extensions",
+ "同後綴至少十個不同長標籤": "At least ten distinct long labels under the same suffix",
+ "觸發查詢為 TXT 類型": "Triggered query is of TXT type"
+};
+const language=document.getElementById('language');
+let en=!/^zh-(HK|TW|MO|Hant)(-|$)/i.test(navigator.language);
+const L=key=>en&&Object.hasOwn(english,key)?english[key]:key;
+const localize=[];
+const walker=document.createTreeWalker(document.documentElement,NodeFilter.SHOW_TEXT);
+while(walker.nextNode()){
+ const node=walker.currentNode,original=node.data;
+ if(!node.parentElement.closest('script,style,#language')&&Object.hasOwn(english,original))
+   localize.push(()=>node.data=L(original))
+}
+for(const el of document.querySelectorAll('[placeholder],[aria-label]')){
+ for(const attr of ['placeholder','aria-label']){
+   const original=el.getAttribute(attr);
+   if(original)localize.push(()=>el.setAttribute(attr,L(original)))
+ }
+}
+let loaded,scopeAlert,loadError;
+function showLoadError(){
+ $('error').textContent=L('未能載入，仍顯示原有資料。')+L(loadError);
+ $('error').hidden=false
+}
+function translate(){
+ document.documentElement.lang=language.value=en?'en':'zh-HK';
+ for(const apply of localize)apply();
+}
+translate();
+const $=id=>document.getElementById(id);
+const labelMap=()=>({all:L('全部'),process:L('程序'),network:L('網絡'),dns:'DNS',file:L('檔案'),registry:L('登錄檔')});
+let labels=labelMap();
 const colors={process:'#52677d',network:'#2874cf',dns:'#8759b5',file:'#02877e',registry:'#ab6215'};
 let events=[], nodes=[], active='', category='all', page=0;
 const identity=p=>JSON.stringify([p.pid,p.birth]);
@@ -171,9 +365,9 @@ function button(label,on,action){
 }
 function target(e){
  switch(e.category){
- case 'process':return e.actor.name+'  ·  父 PID '+e.actor.parent_pid;
- case 'file':return (e.path||'路徑未知')+(e.bytes==null?'':'  ·  '+e.bytes+' B');
- case 'registry':return (e.key||'機碼未知')+(e.value_name==null?'':'  /  '+e.value_name);
+ case 'process':return e.actor.name+L('  ·  父 PID ')+e.actor.parent_pid;
+ case 'file':return (e.path||L('路徑未知'))+(e.bytes==null?'':'  ·  '+e.bytes+' B');
+ case 'registry':return (e.key||L('機碼未知'))+(e.value_name==null?'':'  /  '+e.value_name);
  case 'dns':return e.query+'  ·  '+({1:'A',16:'TXT',28:'AAAA'}[e.qtype]||e.qtype);
  default:return e.local+' ↔ '+e.remote;
  }
@@ -181,7 +375,8 @@ function target(e){
 
 let alerts=[],report=null,bySeq=new Map(),view='timeline',selected=null,evidence=null,returnScope='',limit=100;
 let complete=false,consistent=false;
-const riskNames={low:'低',medium:'中',high:'高',critical:'嚴重'};
+const riskMap=()=>({low:L('低'),medium:L('中'),high:L('高'),critical:L('嚴重')});
+let riskNames=riskMap();
 const integer=n=>Number.isSafeInteger(n)&&n>=0;
 function severity(score){return score>=90?'critical':score>=70?'high':score>=40?'medium':'low'}
 function validAlert(a,by){
@@ -254,18 +449,18 @@ function reviewData(rows,data){
 }
 function showHealth(rows,demo){
  const end=rows.at(-1),loss=!!(end.events_lost||end.buffers_lost||end.queue_dropped);
- const info=demo?'實機節錄，識別資料及時間已代換':
-    !complete?'未見相符嘅結束統計或連續序號，記錄可能不完整':
-    '遲到 '+end.late+'　事件遺失 '+end.events_lost+'　緩衝區遺失 '+end.buffers_lost+'　佇列丟棄 '+end.queue_dropped;
+ const info=demo?L('實機節錄，識別資料及時間已代換'):
+    !complete?L('未見相符嘅結束統計或連續序號，記錄可能不完整'):
+    L('遲到 ')+end.late+L('　事件遺失 ')+end.events_lost+L('　緩衝區遺失 ')+end.buffers_lost+L('　佇列丟棄 ')+end.queue_dropped;
  const health=$('health');
- health.textContent=(demo?'':hkt(events[0].event_unix_us).slice(0,10)+'　·　')+nodes.length+' 個程序　·　'+info;
- if(!report&&!alerts.length)health.append(elem('span','　·　未有偵測報告，可用 --analyze 分析'));
+ health.textContent=(demo?'':hkt(events[0].event_unix_us).slice(0,10)+'　·　')+nodes.length+L(' 個程序　·　')+info;
+ if(!report&&!alerts.length)health.append(elem('span',L('　·　未有偵測報告，可用 --analyze 分析')));
  health.classList.toggle('warn',!complete||loss||!!end.late);
  const hints=[];
- if((alerts.length||report)&&!consistent)hints.push('偵測報告未完整，暫停匯出例外');
+ if((alerts.length||report)&&!consistent)hints.push(L('偵測報告未完整，暫停匯出例外'));
  if(report?.coverage_limited){
-    const counts=[['unresolved_skipped','路徑或名稱不明'],['identity_skipped','程序身份不明'],['late_skipped','遲到略過'],['oversized_skipped','欄位過長'],['evictions','容量限制移除']];
-    hints.push(['偵測覆蓋有限',...counts.filter(([k])=>report[k]).map(([k,s])=>s+' '+report[k])].join('　·　'))
+    const counts=[['unresolved_skipped',L('路徑或名稱不明')],['identity_skipped',L('程序身份不明')],['late_skipped',L('遲到略過')],['oversized_skipped',L('欄位過長')],['evictions',L('容量限制移除')]];
+    hints.push([L('偵測覆蓋有限'),...counts.filter(([k])=>report[k]).map(([k,s])=>s+' '+report[k])].join('　·　'))
  }
  if(hints.length){const warning=elem('span',hints.join('　'));warning.id='quality';health.append(warning)}
 }
@@ -276,8 +471,11 @@ function switchView(next){
 function showEvidence(a,seqs){
  returnScope=active;active='';category='all';page=0;$('search').value='';
  evidence=new Set(seqs);view='timeline';
- $('evidenceScope').textContent=a.rule_id+'　·　'+a.score+' 分　·　'+evidence.size+' 項證據';
+ scopeAlert=a;updateScope(a);
  render();$('back').focus({preventScroll:true});$('views').scrollIntoView({block:'nearest'})
+}
+function updateScope(a){
+ $('evidenceScope').textContent=a.rule_id+'　·　'+a.score+L(' 分　·　')+evidence.size+L(' 項證據');
 }
 function action(label,fn,cls=''){
  const b=elem('button',label);b.className=cls;b.onclick=fn;return b
@@ -286,36 +484,36 @@ function scoreTag(a){
  const n=elem('div',a.score);n.className='score '+a.severity;n.append(elem('span',riskNames[a.severity]));return n
 }
 function exportForm(a){
- const d=elem('details','');d.id='review';d.append(elem('summary','建立誤報例外'));
- const tip=elem('p','只適用於 '+a.rule_id+'、'+a.actor.name+' 同完全相符嘅目標，最高 '+a.score+' 分。檔名無法驗證簽署。請先核實來源。');
+ const d=elem('details','');d.id='review';d.append(elem('summary',L('建立誤報例外')));
+ const tip=elem('p',L('只適用於 ')+a.rule_id+'、'+a.actor.name+L(' 同完全相符嘅目標，最高 ')+a.score+L(' 分。檔名無法驗證簽署。請先核實來源。'));
  tip.className='hint';d.append(tip,elem('p',a.target));
  const form=elem('form','');form.id='exceptionForm';
- const why=elem('label','覆核原因');why.htmlFor='reason';
+ const why=elem('label',L('覆核原因'));why.htmlFor='reason';
  const reason=elem('textarea','');reason.id='reason';reason.required=true;reason.maxLength=512;
- reason.placeholder='記錄獲核准嘅工作或變更編號，避免填寫敏感資料';
- const duration=elem('label','有效期');duration.htmlFor='days';
+ reason.placeholder=L('記錄獲核准嘅工作或變更編號，避免填寫敏感資料');
+ const duration=elem('label',L('有效期'));duration.htmlFor='days';
  const days=elem('select','');days.id='days';
- for(const n of [1,7,30]){const opt=elem('option',n+' 日');opt.value=n;opt.selected=n===7;days.append(opt)}
+ for(const n of [1,7,30]){const opt=elem('option',en&&n===1?'1 day':n+L(' 日'));opt.value=n;opt.selected=n===7;days.append(opt)}
  const bar=elem('div','');bar.className='review-bar';
- const save=elem('button','下載例外 JSON');save.className='solid';save.id='download';bar.append(days,save);
- const info=elem('p','下載只包含呢一條例外。下次使用 --exceptions 載入先會生效。');
+ const save=elem('button',L('下載例外 JSON'));save.className='solid';save.id='download';bar.append(days,save);
+ const info=elem('p',L('下載只包含呢一條例外。下次使用 --exceptions 載入先會生效。'));
  info.className='hint';info.setAttribute('role','status');info.id='reviewInfo';
  form.append(why,reason,duration,bar,info);d.append(form);
  const fits=(s,n)=>s.trim()&&s===s.trim()&&!/[\x00-\x1f\x7f-\x9f]/.test(s)&&new TextEncoder().encode(s).length<=n;
  if(!consistent||!fits(a.actor.name,512)||!fits(a.target,8192)||/[*?]/.test(a.target)||/[\\/*?]/.test(a.actor.name)||a.score<1||a.alert_id.length>70){
-    save.disabled=true;info.textContent='報告未完整，或程序／目標欄位不適合用作精確例外。'
+    save.disabled=true;info.textContent=L('報告未完整，或程序／目標欄位不適合用作精確例外。')
  }
  form.onsubmit=ev=>{
     ev.preventDefault();
     if(save.disabled)return;
     const text=reason.value.trim();
-    if(!fits(text,512)){info.textContent='請填寫一行原因，最多 512 UTF-8 bytes。';reason.focus();return}
+    if(!fits(text,512)){info.textContent=L('請填寫一行原因，最多 512 UTF-8 bytes。');reason.focus();return}
     const entry={id:'review-'+a.alert_id,rule_id:a.rule_id,image:a.actor.name,target:a.target,
         reason:text,max_score:a.score,expires_unix_s:Math.floor(Date.now()/1000)+86400*Number(days.value)};
     const url=URL.createObjectURL(new Blob([JSON.stringify({version:1,entries:[entry]},null,2)+'\n'],{type:'application/json'}));
     const link=elem('a','');link.href=url;link.download='review-'+a.rule_id+'.json';link.click();
     setTimeout(()=>URL.revokeObjectURL(url),10000);
-    info.textContent='已要求下載。保留原有告警，下次可用 --exceptions '+link.download+' 重新評估。'
+    info.textContent=L('已要求下載。保留原有告警，下次可用 --exceptions ')+link.download+L(' 重新評估。')
  };
  return d
 }
@@ -323,53 +521,53 @@ function exportForm(a){
 function inspect(a){
  const el=$('inspector');el.replaceChildren();
  if(!a){
-   const help=elem('p',!report&&!alerts.length?'呢份時間線未有偵測結果。可用以下指令加入告警同證據。':
-      !alerts.length?'今次冇規則命中。請同時檢查資料覆蓋同時間線。':'試下改變程序、狀態或搜尋條件。');
+   const help=elem('p',!report&&!alerts.length?L('呢份時間線未有偵測結果。可用以下指令加入告警同證據。'):
+      !alerts.length?L('今次冇規則命中。請同時檢查資料覆蓋同時間線。'):L('試下改變程序、狀態或搜尋條件。'));
    help.className='empty';el.append(help);
    if(!report&&!alerts.length)el.append(elem('pre','.\\sentineltrace.exe --analyze activity.jsonl --out report.jsonl'));
    return
  }
  const box=elem('div','');el.append(box);
- const meta=elem('div',a.rule_id+'　·　'+hkt(a.event_unix_us).slice(11)+' HKT　·　'+a.window_s+' 秒內');meta.className='meta';
+ const meta=elem('div',a.rule_id+'　·　'+hkt(a.event_unix_us).slice(11)+' HKT　·　'+a.window_s+L(' 秒內'));meta.className='meta';
  const tech=elem('a','MITRE ATT&CK '+a.technique_id+' ↗');
  tech.href='https://attack.mitre.org/techniques/'+a.technique_id.replace('.','/')+'/';
  tech.target='_blank';tech.rel='noopener noreferrer';tech.title=a.technique;meta.append(tech);
- const actor=elem('p',a.actor.name+'　·　PID '+a.actor.pid+'　·　'+a.actor.birth+'　·　觸發事件 #'+a.trigger_sequence);
+ const actor=elem('p',a.actor.name+'　·　PID '+a.actor.pid+'　·　'+a.actor.birth+L('　·　觸發事件 #')+a.trigger_sequence);
  actor.className='hint';
  const path=elem('p',a.target);path.className='path';
- box.append(meta,elem('h2',a.title),actor,path);
+ box.append(meta,elem('h2',L(a.title)),actor,path);
  if(a.exception){
     const x=a.exception;
-    const note=elem('div','已抑制　·　'+x.id+'　·　最高 '+x.max_score+' 分　·　'+hkt(x.expires_unix_s*1000000).slice(0,19)+' HKT 到期');
+    const note=elem('div',L('已抑制　·　')+x.id+L('　·　最高 ')+x.max_score+L(' 分　·　')+hkt(x.expires_unix_s*1000000).slice(0,19)+L(' HKT 到期'));
     note.className='notice';note.append(elem('p',x.reason));box.append(note)
  }
  const head=elem('div','');head.className='summary';
  const total=elem('b',riskNames[a.severity]+'　'+a.score+' / 100');total.className=a.severity;
- head.append(elem('strong','風險評分'),total);box.append(head);
+ head.append(elem('strong',L('風險評分')),total);box.append(head);
  for(const f of a.factors){
    const row=action('',()=>showEvidence(a,f.sequences),'factor');
-   row.append(elem('b','+'+f.points),elem('span',f.reason),elem('small',f.sequences.length+' 項 ›'));
-   row.title='查看呢項加分嘅證據';box.append(row)
+   row.append(elem('b','+'+f.points),elem('span',L(f.reason)),elem('small',f.sequences.length+L(' 項 ›')));
+   row.title=L('查看呢項加分嘅證據');box.append(row)
  }
  const actions=elem('div','');actions.className='actions';
- const jump=action('查看全部 '+a.evidence_sequences.length+' 項證據 →',()=>showEvidence(a,a.evidence_sequences),'solid');
+ const jump=action(L('查看全部 ')+a.evidence_sequences.length+L(' 項證據 →'),()=>showEvidence(a,a.evidence_sequences),'solid');
  jump.id='jump';actions.append(jump);
  const kinds=[...new Set(a.evidence_sequences.map(n=>labels[bySeq.get(n).category]))];
  const types=elem('span',kinds.join(' · '));types.className='hint';actions.append(types);
- box.append(actions,elem('h3','可能嘅正常原因'),elem('p',a.benign),elem('h3','建議核對'),elem('p',a.review));
+ box.append(actions,elem('h3',L('可能嘅正常原因')),elem('p',L(a.benign)),elem('h3',L('建議核對')),elem('p',L(a.review)));
  if(!a.exception)box.append(exportForm(a));
- const full=elem('details','');full.append(elem('summary','完整告警 JSON'));
+ const full=elem('details','');full.append(elem('summary',L('完整告警 JSON')));
  full.ontoggle=()=>{if(full.open&&full.childElementCount===1)full.append(elem('pre',JSON.stringify(a,null,2)))};
  box.append(full)
 }
 function renderAlerts(){
  const term=$('find').value.toLowerCase().trim(),state=$('status').value;
  const filtered=alerts.filter(a=>(!active||identity(a.actor)===active)&&(state==='all'||state===a.disposition)&&
-   (!term||[a.rule_id,a.technique_id,a.title,a.technique,a.actor.name,a.actor.pid,a.target,a.exception?.reason,a.exception?.id].join(' ').toLowerCase().includes(term)))
+   (!term||[a.rule_id,a.technique_id,L(a.title),a.technique,a.actor.name,a.actor.pid,a.target,a.exception?.reason,a.exception?.id].join(' ').toLowerCase().includes(term)))
    .sort((a,b)=>(a.disposition==='suppressed')-(b.disposition==='suppressed')||b.score-a.score||b.event_unix_us-a.event_unix_us);
  if(!filtered.includes(selected))selected=filtered[0];
  const n=filtered.filter(a=>a.disposition==='active').length;
- $('totals').textContent=n+' 待覆核　'+(filtered.length-n)+' 已抑制'+(report?'　全檔合併 '+report.duplicates+' 次重複':'');
+ $('totals').textContent=n+L(' 待覆核　')+(filtered.length-n)+L(' 已抑制')+(report?L('　全檔合併 ')+report.duplicates+L(' 次重複'):'');
  const list=$('queue');list.replaceChildren();
  const choose=(a,b)=>{
    selected=a;
@@ -382,15 +580,15 @@ function renderAlerts(){
     const b=action('',()=>choose(a,b),'choice');b.dataset.rule=a.rule_id;
     b.classList.toggle('on',a===selected);b.setAttribute('aria-pressed',a===selected);
     const copy=elem('div','');copy.className='copy';
-    copy.append(elem('strong',a.title),elem('small',a.rule_id+'　·　'+a.actor.name+'　·　PID '+a.actor.pid),
-      elem('small',hkt(a.event_unix_us).slice(11,23)+'　·　'+(a.disposition==='active'?'待覆核':'已抑制')));
+    copy.append(elem('strong',L(a.title)),elem('small',a.rule_id+'　·　'+a.actor.name+'　·　PID '+a.actor.pid),
+      elem('small',hkt(a.event_unix_us).slice(11,23)+'　·　'+(a.disposition==='active'?L('待覆核'):L('已抑制'))));
     b.append(scoreTag(a),copy);list.append(b)
  }
  if(filtered.length>limit){
-    const more=action('再顯示 100 項',()=>{limit+=100;renderAlerts()},'outline');more.id='more';list.append(more)
+    const more=action(L('再顯示 100 項'),()=>{limit+=100;renderAlerts()},'outline');more.id='more';list.append(more)
  }
  if(!filtered.length){
-   const empty=elem('p',!report&&!alerts.length?'未有偵測報告':'沒有符合條件嘅告警');empty.className='empty';list.append(empty)
+   const empty=elem('p',!report&&!alerts.length?L('未有偵測報告'):L('沒有符合條件嘅告警'));empty.className='empty';list.append(empty)
  }
  inspect(selected)
 }
@@ -402,7 +600,7 @@ $('clearEvidence').onclick=()=>{evidence=null;active='';switchView('timeline')};
 let loadId=0;
 function example(){
  loadId++;
- load(JSON.parse($('example').textContent),'示例　/　受控測試',true);
+ load(JSON.parse($('example').textContent),L('示例　/　受控測試'),true);
  $('error').hidden=true
 }
 $('sample').onclick=example;
@@ -429,10 +627,11 @@ function load(rows,name,demo=false){
  view=report||alerts.length?'detection':'timeline';
  $('nAlerts').textContent=report||alerts.length?alerts.length:'—';
  $('nEvents').textContent=events.length;
+ loaded={rows,demo};scopeAlert=null;
  showHealth(rows,demo);render()
 }
 function render(){
- const tree=$('tree');tree.replaceChildren(button('全部程序',!active,()=>active=''));
+ const tree=$('tree');tree.replaceChildren(button(L('全部程序'),!active,()=>active=''));
  for(const p of nodes){
    const id=identity(p),b=button((p.depth?'↳ ':'')+p.name,active===id,()=>active=id);
    b.style.paddingLeft=(12+Math.min(5,Math.max(0,Number(p.depth)||0))*12)+'px';
@@ -453,7 +652,7 @@ function render(){
    b.append(elem('small',id==='all'?subset.length:subset.filter(e=>e.category===id).length));nav.append(b)
  }
  const shown=subset.filter(e=>category==='all'||e.category===category);
- $('count').textContent=shown.length+' / '+events.length+' 項事件';
+ $('count').textContent=shown.length+' / '+events.length+L(' 項事件');
  const body=$('events');body.replaceChildren();$('table').scrollTop=0;
  for(const e of shown.slice(page*100,page*100+100)){
    const tr=body.insertRow();tr.tabIndex=0;tr.style.setProperty('--color',colors[e.category]);
@@ -467,7 +666,7 @@ function render(){
    };
    tr.onkeydown=ev=>{if(ev.key==='Enter')tr.click()};
  }
- if(!shown.length){const c=body.insertRow().insertCell();c.colSpan=6;c.textContent='沒有符合條件嘅事件'}
+ if(!shown.length){const c=body.insertRow().insertCell();c.colSpan=6;c.textContent=L('沒有符合條件嘅事件')}
  const pages=Math.max(1,Math.ceil(shown.length/100));$('page').textContent=(page+1)+' / '+pages;
  $('prev').disabled=!page;$('next').disabled=page+1>=pages;
 }
@@ -481,8 +680,20 @@ $('file').onchange=async ev=>{
    const text=await file.text();if(thisLoad!==loadId)return;
    const rows=text.split(/\r?\n/).filter(s=>s.trim()).map(s=>JSON.parse(s));
    load(rows,file.name);$('error').hidden=true;
- }catch(e){$('error').textContent='未能載入，仍顯示原有資料。'+(e instanceof SyntaxError?'JSONL 格式錯誤。':e.message);$('error').hidden=false}
+ }catch(e){if(thisLoad!==loadId)return;loadError=e instanceof SyntaxError?'JSONL 格式錯誤。':e.message;showLoadError()}
  ev.target.value='';
+};
+language.onchange=()=>{
+ const reason=$('reason')?.value,days=$('days')?.value,open=$('review')?.open;
+ en=language.value==='en';
+ translate();if(!$('error').hidden)showLoadError();labels=labelMap();riskNames=riskMap();
+ if(loaded.demo)$('source').textContent=L('示例　/　受控測試');
+ showHealth(loaded.rows,loaded.demo);
+ if(evidence)updateScope(scopeAlert);
+ render();
+ if($('reason')&&reason!=null&&$('days')){
+   $('reason').value=reason;$('days').value=days;$('review').open=open
+ }
 };
 example();
 </script>

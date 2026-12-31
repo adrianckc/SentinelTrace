@@ -1,0 +1,47 @@
+SentinelTrace 1.1.1 | Windows 活動監察及本機調查
+
+用法  sentineltrace [OPTIONS]
+  --mcp --demo        經 stdio 啟動唯讀 MCP，僅使用示例資料
+  --mcp --desktop     只讀桌面版授權分享的工作階段（Windows）
+  --mcp --db FILE     [--sessions 1,2] [--intel FILE] [--details]
+  --webhook test      將合成測試通知傳送至 SENTINELTRACE_WEBHOOK_URL
+  --webhook preview   --demo | --scan FILE [--dns-port N] | --db FILE --sessions 1,2
+  --webhook send      傳送通知。與 preview 使用相同參數，兩者均可加 --intel FILE
+  --portable          顯示程式旁的路徑。資料庫可用 --db @portable 或 @vault
+  --portable check    檢查兩個 Windows 程式檔案及 Data 寫入權限
+  --intel PACK        檢查 JSON 情報包、CSV 清單或一項 Sigma YAML 規則
+                      [--scan JSONL|PCAPNG|PCAP] [--dns-port N] [--out NEW.json]
+  --inspect FILE      在本機檢查 SHA-256、Authenticode 簽署及 YARA 規則
+  --inspect-pid PID   檢查 Windows 程序目前在磁碟上的執行檔
+                      [--yara FILE] [--expect-sha256 HEX] [--intel PACK] [--out NEW.json]
+  --db FILE COMMAND   SQLite / SQLCipher 歷史搜尋、配對及報告
+                      完整指令見 sentineltrace --db --help-zh-HK
+  --tree              顯示程序樹。可用 --pid 選擇分支
+  --timeline          即時收集程序、檔案、登錄檔、網絡及 DNS 活動（需要管理員權限）
+                      使用 --pid N 選擇程序樹，或 --all 監察全機
+                      用 --seconds N 限時，--out FILE 儲存至新 JSONL 檔案
+  --detect            在 --timeline 加入即時告警及原始證據
+  --analyze FILE      重新分析 v0.3 至 v1.1 的時間線
+  --exceptions FILE   為 --detect 或 --analyze 載入 JSON 誤報例外政策
+  --rules             顯示偵測規則及 MITRE ATT&CK 對照
+  --once              顯示一次快照後結束
+  --samples N         擷取 N 次快照後停止，首次快照計算在內
+  --interval-ms N     取樣間隔為 50 至 60000 毫秒，預設 250
+  --pid PID           按 PID 篩選，包括未能核實程序身份的通訊端
+  --name EXE          完整執行檔名稱，ASCII 不分大小寫，只列已核實程序
+  --changes-only      隱藏初始快照的個別記錄
+  --etw               加入即時 TCP、UDP 及 DNS Client 事件，可配合 --pid
+  --capture IPv4      在 Windows 本機介面擷取 IP 封包（需要管理員權限）
+  --seconds N         1 至 300 秒。封包預設 10 秒，時間線預設直至 Ctrl+C
+  --read FILE         讀取 PCAPNG 或 PCAP，用 - 從標準輸入接收二進制資料
+  --out FILE          封包儲存為新 PCAPNG，時間線或重播結果儲存為新 JSONL
+  --port N            只解碼或儲存符合此端口的 TCP 或 UDP 封包
+  --peer IP           只顯示或儲存來源或目的地符合此位址的封包
+  --dns-port N        額外解析此 TCP／UDP 端口的 DNS，預設為 53 及 5353
+  --json              以 JSON Lines 輸出
+  -h, --help          英文說明
+  --help-zh-HK        香港繁體中文說明
+  -V, --version       顯示版本
+
+按 Ctrl+C 停止監察。CLI 觀察時間使用 UTC。短暫活動可能漏記。
+TCP 端點不推斷方向，UDP 快照只顯示本機綁定。

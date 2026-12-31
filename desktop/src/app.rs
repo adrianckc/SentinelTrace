@@ -105,7 +105,7 @@ fn feedback(s: &str) -> String {
 fn save_json(window: &Window, v: &Value, name: &str) -> io::Result<String> {
     let path = FileDialog::new()
         .set_parent(window)
-        .set_title("另存新檔")
+        .set_title(crate::locale::label("另存新檔", "Save As"))
         .set_file_name(name)
         .add_filter("JSON", &["json"])
         .save_file();
@@ -114,7 +114,11 @@ fn save_json(window: &Window, v: &Value, name: &str) -> io::Result<String> {
     };
     let mut out = File::create_new(&path)?;
     writeln!(out, "{}", serde_json::to_string_pretty(v)?)?;
-    Ok(feedback(&format!("已儲存 {}", filename(&path))))
+    Ok(feedback(&format!(
+        "{} {}",
+        crate::locale::label("已儲存", "Saved"),
+        filename(&path)
+    )))
 }
 
 pub struct App {
@@ -130,7 +134,12 @@ pub struct App {
 }
 impl App {
     pub fn new(path: PathBuf, portable: Option<PathBuf>) -> Self {
-        let mut empty = Store::new("idle", "未有記錄".into(), false, 0);
+        let mut empty = Store::new(
+            "idle",
+            crate::locale::label("未有記錄", "No logs").into(),
+            false,
+            0,
+        );
         empty.finish(Ok(()));
         Self {
             id: 1,
@@ -165,22 +174,37 @@ impl App {
     }
     fn check(&self, id: u64) -> io::Result<()> {
         if self.id != id {
-            return Err(invalid("工作階段已變更，請重新選擇。"));
+            return Err(invalid(crate::locale::label(
+                "工作階段已變更，請重新選擇。",
+                "The session has changed. Please select again.",
+            )));
         }
         Ok(())
     }
     fn idle(&self) -> io::Result<()> {
         if self.safety.job.is_some() {
-            return Err(invalid("請等候資料保護工作完成。"));
+            return Err(invalid(crate::locale::label(
+                "請等候資料保護工作完成。",
+                "Please wait for the data protection task to finish.",
+            )));
         }
         if self.links.busy() {
-            return Err(invalid("請稍候，正在處理通知。"));
+            return Err(invalid(crate::locale::label(
+                "請稍候，正在處理通知。",
+                "Please wait while the notification is processed.",
+            )));
         }
         if self.job.is_some() {
-            return Err(invalid("歷史查詢尚未完成。"));
+            return Err(invalid(crate::locale::label(
+                "歷史查詢尚未完成。",
+                "The archive query is not complete.",
+            )));
         }
         if self.busy() {
-            return Err(invalid("請先停止目前的收集。"));
+            return Err(invalid(crate::locale::label(
+                "請先停止目前的收集。",
+                "Stop the current capture first.",
+            )));
         }
         Ok(())
     }
@@ -206,7 +230,12 @@ impl App {
             .name("sentinel-capture".into())
             .spawn(move || {
                 let result = std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| work(&task)))
-                    .unwrap_or_else(|_| Err(io::Error::other("收集程序意外中止。")));
+                    .unwrap_or_else(|_| {
+                        Err(io::Error::other(crate::locale::label(
+                            "收集程序意外中止。",
+                            "The collection process aborted unexpectedly.",
+                        )))
+                    });
                 let pending = if live && result.is_ok() {
                     links.prepare_live(pack)
                 } else {
@@ -225,13 +254,25 @@ impl App {
     }
     pub fn demo(&mut self) -> io::Result<()> {
         let p = self.rules()?;
-        let mut store = Store::new("timeline", "實測示例 · 已代換識別資料".into(), false, 0);
+        let mut store = Store::new(
+            "timeline",
+            crate::locale::label(
+                "實測示例 · 已代換識別資料",
+                "Live sample · Identifiers redacted",
+            )
+            .into(),
+            false,
+            0,
+        );
         store.demo = true;
         self.launch(store, move |s| source::demo(s, p))
     }
     pub fn open(&mut self, path: PathBuf, dns_port: Option<u16>) -> io::Result<()> {
         if dns_port == Some(0) {
-            return Err(invalid("DNS 端口不能為 0。"));
+            return Err(invalid(crate::locale::label(
+                "DNS 端口不能為 0。",
+                "The DNS port cannot be 0.",
+            )));
         }
         let p = self.rules()?;
         self.launch(Store::new("file", filename(&path), false, 0), move |s| {
@@ -245,7 +286,10 @@ impl App {
             let mut s = String::new();
             File::open(path)?.take(1_048_577).read_to_string(&mut s)?;
             if s.len() > 1_048_576 {
-                return Err(invalid("例外檔案超過 1 MiB。"));
+                return Err(invalid(crate::locale::label(
+                    "例外檔案超過 1 MiB。",
+                    "Exception file exceeds 1 MiB.",
+                )));
             }
             let body = s.trim_start_matches('\u{feff}');
             Policy::parse(body)?;
@@ -274,7 +318,9 @@ impl App {
             if st.has_profile {
                 st.inspection = self.current.lock().unwrap().inspection.clone();
             }
-            st.note = "已按目前例外重新分析".into();
+            st.note =
+                crate::locale::label("已按目前例外重新分析", "Reanalyzed with current exceptions")
+                    .into();
             self.launch(st, move |s| source::timeline(bytes.as_slice(), s, p))?;
         }
         self.policy = new;
@@ -292,7 +338,10 @@ impl App {
                 self.idle()?;
                 if let Some(path) = FileDialog::new()
                     .set_parent(window)
-                    .set_title("選擇供 MCP 使用的本機情報檔案")
+                    .set_title(crate::locale::label(
+                        "選擇供 MCP 使用的本機情報檔案",
+                        "Select a local intelligence file for MCP",
+                    ))
                     .add_filter("SentinelTrace", &["json", "csv", "yml", "yaml"])
                     .pick_file()
                 {
@@ -315,7 +364,7 @@ impl App {
                 let cli = sentineltrace::portable::home()?.join("sentineltrace.exe");
                 return Ok(json!({"type":"init","version":env!("CARGO_PKG_VERSION"),
                  "security":self.protection_status(),
-                 "yara":self.library.rules().map(|r|json!({"name":"本視窗規則","rules":r.info})),
+                 "yara":self.library.rules().map(|r|json!({"name":crate::locale::label("本視窗規則","This Window Rules"),"rules":r.info})),
                  "integration":{"portable":self.portable,"cli":cli,"cli_exists":cli.is_file(),"database":self.library.path},
                  "rules":RULES,"policy":self.policy.as_ref().map(|(name,_)|name),"database":filename(&self.library.path),
                  "intel":self.library.intel.get().map(|p|p.describe(true))})
@@ -399,7 +448,10 @@ impl App {
                 if let Some(ip) = config.ip
                     && !windows::local_ipv4()?.contains(&ip)
                 {
-                    return Err(invalid("本機介面已變更，請重新選擇。"));
+                    return Err(invalid(crate::locale::label(
+                        "本機介面已變更，請重新選擇。",
+                        "The local interface has changed. Please reselect.",
+                    )));
                 }
                 let p = self.rules()?;
                 let mut store = Store::new(
@@ -422,12 +474,17 @@ impl App {
                         match result {
                             Ok(a) => state.inspection = Some(a),
                             Err(e) => {
-                                state.inspection_error =
-                                    format!("未能檢查程序檔案，仍會收集事件。{e}")
+                                state.inspection_error = format!(
+                                    "{}{e}",
+                                    crate::locale::label(
+                                        "未能檢查程序檔案，仍會收集事件。",
+                                        "Could not inspect the executable. Collection continues. "
+                                    )
+                                )
                             }
                         }
                         if state.stopped() {
-                            return Err(invalid("已取消。"));
+                            return Err(invalid(crate::locale::label("已取消。", "Canceled.")));
                         }
                     }
                     match config.mode {
@@ -446,7 +503,12 @@ impl App {
                 self.library.clear();
                 self.links.clear_preview();
                 self.watch = None;
-                let mut st = Store::new("idle", "未有記錄".into(), false, 0);
+                let mut st = Store::new(
+                    "idle",
+                    crate::locale::label("未有記錄", "No logs").into(),
+                    false,
+                    0,
+                );
                 st.finish(Ok(()));
                 self.current = Arc::new(Mutex::new(st));
                 self.id += 1;
@@ -455,7 +517,10 @@ impl App {
                 self.idle()?;
                 let path = FileDialog::new()
                     .set_parent(window)
-                    .set_title("開啟時間線或封包記錄")
+                    .set_title(crate::locale::label(
+                        "開啟時間線或封包記錄",
+                        "Open Timeline or Packet Capture",
+                    ))
                     .add_filter(
                         "SentinelTrace",
                         &["jsonl", "ndjson", "pcapng", "pcap", "cap"],
@@ -472,7 +537,7 @@ impl App {
                 let ext = data.label.rsplit_once('.').unwrap().1;
                 let path = FileDialog::new()
                     .set_parent(window)
-                    .set_title("儲存為新檔案")
+                    .set_title(crate::locale::label("儲存為新檔案", "Save as New File"))
                     .add_filter(ext, &[ext])
                     .set_file_name(data.label)
                     .save_file();
@@ -513,8 +578,14 @@ impl App {
                     self.load_policy(None)?
                 } else if let Some(path) = FileDialog::new()
                     .set_parent(window)
-                    .set_title("載入例外並重新分析")
-                    .add_filter("SentinelTrace 政策", &["json"])
+                    .set_title(crate::locale::label(
+                        "載入例外並重新分析",
+                        "Load Exceptions and Reanalyze",
+                    ))
+                    .add_filter(
+                        crate::locale::label("SentinelTrace 政策", "SentinelTrace Policy"),
+                        &["json"],
+                    )
                     .pick_file()
                 {
                     self.load_policy(Some(&path))?

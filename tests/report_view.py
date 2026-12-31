@@ -12,6 +12,12 @@ def check(exe,root,out):
     doc=root/"report.html"
     args=["report","--sessions","1,2,3","--intel","Example-intel.json","--title","本機活動調查示例","--out",doc]
     call(exe,db,*args,"--notes","時間線已代換識別資料。配對示例使用獨立合成記錄，只供練習。")
+    english=root/"en.html"
+    call(exe,db,"report","--sessions","1,2,3","--language","en","--title","來源及完整性","--notes","告警及覆核","--out",english)
+    text=english.read_text("utf8")
+    assert '<html lang="en">' in text and "Sources and integrity" in text and "<h1>來源及完整性</h1>" in text and "告警及覆核" in text
+    assert "Child reads a new parent script and connects" in text
+    call(exe,db,"report","--sessions","1","--language","unsupported","--out",root/"invalid.html",fail=True)
     bad=root/"text.html"
     call(exe,db,"report","--sessions","1,2,3","--title","<script>alert(1)</script>","--out",bad,
          "--notes",'<img src="https://example.invalid/test"> & "plain"')
@@ -64,6 +70,16 @@ def check(exe,root,out):
         p.set_viewport_size({"width":1280,"height":900})
         pdf=p.pdf(print_background=True,prefer_css_page_size=True)
         assert pdf.startswith(b"%PDF-") and len(pdf)>25000
+        p.goto(english.as_uri())
+        assert p.locator('html').get_attribute('lang')=='en'
+        assert p.locator("h1").inner_text()=="來源及完整性"
+        for width in (360,900,1440):
+            p.set_viewport_size({"width":width,"height":820})
+            assert p.evaluate("document.documentElement.scrollWidth<=innerWidth")
+        for anchor in p.locator("nav a").all():
+            assert p.locator(anchor.get_attribute("href")).count()==1
+        assert p.pdf(print_background=True,prefer_css_page_size=True).startswith(b"%PDF")
+        p.set_viewport_size({"width":1280,"height":900})
         p.goto(bad.as_uri())
         assert p.locator("script,img,iframe,object,link").count()==0
         # The only links are internal chapter anchors emitted by the renderer.
@@ -76,7 +92,7 @@ def check(exe,root,out):
         assert "佇列遺失 7" in p.inner_text("article")
         assert p.locator(".counts strong").nth(2).inner_text()=="0"
         assert p.locator("nav a").count()==p.locator(".back").count()==6
-        assert set(reqs)=={doc.as_uri(),bad.as_uri(),snapshot.as_uri()}
+        assert set(reqs)=={doc.as_uri(),bad.as_uri(),snapshot.as_uri(),english.as_uri()}
         browser.close()
     print("PASS report content, cross-session references, offline browser at 360..1440, PDF rendering, no external requests and inert markup")
 

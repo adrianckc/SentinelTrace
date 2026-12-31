@@ -1,6 +1,7 @@
 /* A bounded display-filter grammar. No eval, regex input or executable content. */
 'use strict';
 const TraceQuery=(()=>{
+ const T=globalThis.translateLabel || (text=>text);
  const fields={
    pid:r=>r.pid,ppid:r=>r.actor?.parent_pid,process:r=>r.name,birth:r=>r.actor?.birth??r.link?.birth,pairing:r=>r.link?.state,
    category:r=>r.category,event:r=>r.event,seq:r=>r.seq,protocol:r=>r.protocol,
@@ -39,7 +40,7 @@ const TraceQuery=(()=>{
    const tokens=[];
    let i=0;
    while(i<s.length){
-     if(tokens.length>=150)throw Error('條件過多，請縮短篩選式。');
+     if(tokens.length>=150)throw Error(T('條件過多，請縮短篩選式。'));
      const c=s[i];
      if(/\s/.test(c)){i++;continue}
      if(c==='"'||c==="'"){
@@ -49,11 +50,11 @@ const TraceQuery=(()=>{
          if(s[i]==='\\'&&[c,'\\'].includes(s[i+1]))i++;
          value+=s[i++]
        }
-       if(i===s.length)throw Error('請補上結尾引號。');
+       if(i===s.length)throw Error(T('請補上結尾引號。'));
        i++;tokens.push({value,kind:'string'});continue
      }
      const m=s.slice(i).match(/^(?:==|!=|>=|<=|&&|\|\||[()!<>]|[^\s()!<>=&|"']+)/);
-     if(!m)throw Error('請使用 ==、!=、&& 或 ||。');
+     if(!m)throw Error(T('請使用 ==、!=、&& 或 ||。'));
      const word=m[0];tokens.push({kind:'word',value:word});i+=word.length
    }
    return tokens
@@ -61,7 +62,7 @@ const TraceQuery=(()=>{
  function compile(input){
    const s=input.trim();
    if(!s)return ()=>true;
-   if(s.length>1200)throw Error('篩選式太長。');
+   if(s.length>1200)throw Error(T('篩選式太長。'));
    if(!/[=<>!&|]/.test(s)&&!s.startsWith('(')&&!/(?:^|\s)(?:contains|starts_with|ends_with|and|or|not)(?:\s|$)/i.test(s)&&!Object.hasOwn(flags,lower(s))){
      const q=lower(s.startsWith('"')&&s.endsWith('"')?s.slice(1,-1):s);
      return r=>r.search.includes(q)
@@ -70,30 +71,30 @@ const TraceQuery=(()=>{
    const word=()=>tokens[i]?.kind==='word'?lower(tokens[i].value):'';
    function consume(...a){if(a.includes(word())){i++;return true}return false}
    function atom(depth){
-     if(depth>14)throw Error('括號或否定條件層數過多。');
+     if(depth>14)throw Error(T('括號或否定條件層數過多。'));
      if(consume('!','not')){const f=atom(depth+1);return r=>!f(r)}
      if(consume('(')){
-       const f=or(depth+1);if(!consume(')'))throw Error('請補上右括號。');return f
+       const f=or(depth+1);if(!consume(')'))throw Error(T('請補上右括號。'));return f
      }
      const first=word();
-     if(!first)throw Error('請輸入欄位或協定名稱。');
+     if(!first)throw Error(T('請輸入欄位或協定名稱。'));
      i++;
      if(Object.hasOwn(flags,first)&&!ops.includes(word()))return flags[first];
      const field=Object.hasOwn(aliases,first)?aliases[first]:first;
-     if(!Object.hasOwn(fields,field))throw Error('未知欄位「'+first+'」。');
-     const op=word();if(!consume(...ops))throw Error('請在 '+first+' 後加入比較運算符。');
-     if(!tokens[i]||['(',')','and','or','&&','||','!'].includes(word())||ops.includes(word()))throw Error('請輸入比較值。');
+     if(!Object.hasOwn(fields,field))throw Error(T('未知欄位「')+first+'」。');
+     const op=word();if(!consume(...ops))throw Error(T('請在 ')+first+T(' 後加入比較運算符。'));
+     if(!tokens[i]||['(',')','and','or','&&','||','!'].includes(word())||ops.includes(word()))throw Error(T('請輸入比較值。'));
      let value=tokens[i++].value;
      if(field==='dns.type'){
        const dns={a:1,ns:2,cname:5,soa:6,ptr:12,mx:15,txt:16,aaaa:28,srv:33,https:65};
        if(Object.hasOwn(dns,lower(value)))value=String(dns[lower(value)])
      }
-     if(value==='')throw Error('比較值不可留空。');
+     if(value==='')throw Error(T('比較值不可留空。'));
      const num=numeric.has(field);
-     if(num&&(!/^\d+$/.test(value)||!Number.isSafeInteger(+value)||!['==','!=','>=','<=','>','<'].includes(op)))throw Error(field+' 需要整數比較。');
-     if(!num&&['<','<=','>','>='].includes(op)&&field!=='status')throw Error('此欄位只支援文字比較。');
+     if(num&&(!/^\d+$/.test(value)||!Number.isSafeInteger(+value)||!['==','!=','>=','<=','>','<'].includes(op)))throw Error(field+T(' 需要整數比較。'));
+     if(!num&&['<','<=','>','>='].includes(op)&&field!=='status')throw Error(T('此欄位只支援文字比較。'));
      const numericStatus=field==='status'&&['<','<=','>','>='].includes(op);
-     if(numericStatus&&!/^\d+$/.test(value))throw Error('請提供數字狀態碼。');
+     if(numericStatus&&!/^\d+$/.test(value))throw Error(T('請提供數字狀態碼。'));
      const val=num||numericStatus?Number(value):lower(value);
      const test=x=>{
        x=num||numericStatus?Number(x):lower(x);
@@ -123,7 +124,7 @@ const TraceQuery=(()=>{
      return terms.length===1?terms[0]:r=>terms.some(f=>f(r))
    }
    const result=or(0);
-   if(i!==tokens.length)throw Error('條件之間需要 && 或 ||。路徑包含空格時請加引號。');
+   if(i!==tokens.length)throw Error(T('條件之間需要 && 或 ||。路徑包含空格時請加引號。'));
    return result
  }
  return {compile,quote,risk,endpoint,fields:Object.keys(fields)}

@@ -1,4 +1,4 @@
-# SentinelTrace v1.1.0 程序信譽與行為基線
+# SentinelTrace v1.1.1 程序信譽與行為基線
 
 ## 先試一個無害例子
 

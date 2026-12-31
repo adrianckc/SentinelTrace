@@ -1,6 +1,6 @@
 'use strict';
 let byOrder=true;
-const modeNames={basic:'程序及網絡',timeline:'完整時間線',packet:'封包分析',idle:'未載入',file:'讀取檔案'};
+const modeNames={basic:T('程序及網絡'),timeline:T('完整時間線'),packet:T('封包分析'),idle:T('未載入'),file:T('讀取檔案')};
 function metric(title,value,note,key,action,c=''){
  const b=button('',action,'metric '+c);
  b.append(box('metricLabel',icon(key,18),title),el('strong','',value),span('caption',note));
@@ -9,7 +9,7 @@ function metric(title,value,note,key,action,c=''){
 function histogram(){
  const s=session,host=$('chart'),total=s.rows.length;
  toggle($('byOrder'),byOrder);toggle($('byTime'),!byOrder);
- if(!total){host.replaceChildren(empty(busy()?'等待首筆記錄':'未有活動記錄','','pulse'));setText('chartCaption','');return}
+ if(!total){host.replaceChildren(empty(busy()?T('等待首筆記錄'):T('未有活動記錄'),'','pulse'));setText('chartCaption','');return}
  const order=byOrder||s.low===s.high;
  const requested=Math.min(total,Math.min(64,Math.max(12,Math.floor(host.clientWidth/12))));
  const bins=order?Math.ceil(total/Math.ceil(total/requested)):requested;
@@ -41,7 +41,7 @@ function histogram(){
  const tick=Math.ceil(max/4),periods=Math.ceil(max/tick),top=tick*periods;
  const chart=box('hist'),w=host.clientWidth||600,h=Math.max(100,host.clientHeight||150);
  const x=top>=1000?44:30,bottom=h-24,dx=(w-x-4)/bins,scale=(bottom-12)/top;
- const plot=svg('svg',{width:w,height:h,role:'img','aria-label':order?'按序號排列的記錄量':'按時間排列的記錄量'});
+ const plot=svg('svg',{width:w,height:h,role:'img','aria-label':order?T('按序號排列的記錄量'):T('按時間排列的記錄量')});
  function label(px,y,text,side){
    const t=svg('text',{x:px,y,'text-anchor':side,fill:'#6a7c90','font-size':11.5});
    t.textContent=text;plot.append(t)
@@ -87,18 +87,18 @@ function histogram(){
    hit.onclick=()=>{
       show('tip',false);
       const prop=order?'seq':'time';
-      explore({title:'活動範圍　'+range,test:r=>r[prop]>=at&&r[prop]<=through,back:'overview'})
+      explore({title:T('活動範圍　')+range,test:r=>r[prop]>=at&&r[prop]<=through,back:'overview'})
    };
    marks.append(hit);plot.append(marks)
  });
  chart.append(plot);host.replaceChildren(chart);
  const date=iso(s.low).slice(0,10),end=iso(s.high);
  setText('chartCaption',date+'　'+time(s.low)+' — '+(date===end.slice(0,10)?time(s.high):end)+' HKT'+
-   (gap?'　·　虛線縮短 '+(gap.quiet/1e6).toFixed(3)+' 秒空檔':order&&!byOrder?'　同一時間，按序號顯示':'')+'　·　點選長條篩選')
+   (gap?T('　·　虛線縮短 ')+(gap.quiet/1e6).toFixed(3)+T(' 秒空檔'):order&&!byOrder?T('　同一時間，按序號顯示'):'')+T('　·　點選長條篩選'))
 }
 function distribution(){
  const s=session,total=s.rows.length,entries=[...s.groups].sort((a,b)=>b[1]-a[1]);
- const ring=svg('svg',{viewBox:'0 0 124 124',role:'img','aria-label':'記錄比例'});
+ const ring=svg('svg',{viewBox:'0 0 124 124',role:'img','aria-label':T('記錄比例')});
  let offset=0;
  ring.append(svg('circle',{cx:62,cy:62,r:52,fill:'none',stroke:'#ecf1f7','stroke-width':13}));
  const legend=$('legend');legend.replaceChildren();
@@ -110,12 +110,12 @@ function distribution(){
    part.onclick=pick;offset+=p;ring.append(part);
    const b=button('',pick,'legendItem');b.append(dot(key),span('',name),el('strong','',num(n)),span('caption',p.toFixed(1)+'%'));legend.append(b)
  }
- if(!total)legend.append(span('caption','未有記錄'));
- $('donut').replaceChildren(ring,box('donutText',el('strong','',num(total)),span('caption',packetMode()?'封包':'事件')))
+ if(!total)legend.append(span('caption',T('未有記錄')));
+ $('donut').replaceChildren(ring,box('donutText',el('strong','',num(total)),span('caption',packetMode()?T('封包'):T('事件'))))
 }
 function barRows(items,holder,packet){
  const target=$(holder);target.replaceChildren();
- if(!items.length){target.append(empty(packet?'未有可解碼的對話':'未有可核實身份的程序','','network'));return}
+ if(!items.length){target.append(empty(packet?T('未有可解碼的對話'):T('未有可核實身份的程序'),'','network'));return}
  for(const a of items.slice(0,5)){
   const bar=span('barFill');bar.style.width=(a.count*100/items[0].count)+'%';
   const b=button('',()=>packet?viewFlow(a.first,'overview'):selectPerson(a.key),'rankRow');
@@ -131,45 +131,45 @@ function dashboard(){
  const list=()=>explore();
  metrics.replaceChildren();
  show('allAlerts',true);show('allProcesses',true);
- setText('activityTitle',packet?'封包活動':'事件活動');
- setText('distTitle',packet?'協定分佈':'事件分佈');
- setText('rightReportTitle',packet?'活躍對話':'活躍程序');
+ setText('activityTitle',packet?T('封包活動'):T('事件活動'));
+ setText('distTitle',packet?T('協定分佈'):T('事件分佈'));
+ setText('rightReportTitle',packet?T('活躍對話'):T('活躍程序'));
  if(packet){
-   metrics.append(metric('封包總數',num(n),num(s.decoded)+' 個已解碼','packet',list),
-     s.hasLinks?metric('單一候選',num(s.matched),num(s.ambiguous)+' 有歧義　·　'+num(n-s.matched-s.ambiguous)+' 未配對','process',()=>explore(null,'pairing == matched')):
-       metric('已擷取資料',bytes(s.traffic),n?'平均 '+bytes(Math.round(s.traffic/n)):'等待資料','export',list),
-     metric('雙向對話',num(s.flows.size),'按 TCP／UDP 端點分組','network',list),
-     metric('DNS 封包',num(s.groups.get('DNS')||0),'已解碼的查詢及回應','dns',()=>explore(null,'dns')));
+   metrics.append(metric(T('封包總數'),num(n),num(s.decoded)+T(' 個已解碼'),'packet',list),
+     s.hasLinks?metric(T('單一候選'),num(s.matched),num(s.ambiguous)+T(' 有歧義　·　')+num(n-s.matched-s.ambiguous)+T(' 未配對'),'process',()=>explore(null,'pairing == matched')):
+       metric(T('已擷取資料'),bytes(s.traffic),n?T('平均 ')+bytes(Math.round(s.traffic/n)):T('等待資料'),'export',list),
+     metric(T('雙向對話'),num(s.flows.size),T('按 TCP／UDP 端點分組'),'network',list),
+     metric(T('DNS 封包'),num(s.groups.get('DNS')||0),T('已解碼的查詢及回應'),'dns',()=>explore(null,'dns')));
  }else{
    const suppressed=s.alerts.length-s.alertTotal;
-   metrics.append(metric('事件總數',num(n),modeNames[s.meta.kind]||'等待記錄','list',list),
-     metric('已識別程序',num(s.actors.size),s.unknown?num(s.unknown)+' 筆身份未核實':'按程序建立識別值區分','process',()=>go('processes')),
-     metric('網絡及 DNS',num(s.net),num(s.groups.get('network')||0)+' 網絡　·　'+num(s.groups.get('dns')||0)+' DNS','network',()=>explore(null,'network || dns')),
-     metric('待覆核告警',det?num(s.alertTotal):'—',det?(s.alertTotal?'最高風險 '+s.maxRisk+' / 100':'未有待覆核告警')+
-      (suppressed?'　·　已抑制 '+num(suppressed):''):'只適用於完整時間線','shield',()=>go('alerts'),s.alertTotal?'attention':''))
+   metrics.append(metric(T('事件總數'),num(n),modeNames[s.meta.kind]||T('等待記錄'),'list',list),
+     metric(T('已識別程序'),num(s.actors.size),s.unknown?num(s.unknown)+T(' 筆身份未核實'):T('按程序建立識別值區分'),'process',()=>go('processes')),
+     metric(T('網絡及 DNS'),num(s.net),num(s.groups.get('network')||0)+T(' 網絡　·　')+num(s.groups.get('dns')||0)+' DNS','network',()=>explore(null,'network || dns')),
+     metric(T('待覆核告警'),det?num(s.alertTotal):'—',det?(s.alertTotal?T('最高風險 ')+s.maxRisk+' / 100':T('未有待覆核告警'))+
+      (suppressed?T('　·　已抑制 ')+num(suppressed):''):T('只適用於完整時間線'),'shield',()=>go('alerts'),s.alertTotal?'attention':''))
  }
  histogram();distribution();
  first.replaceChildren();
- more.replaceChildren(det?'告警中心':packet?'封包分析':'事件檢視器',icon('arrow'));
+ more.replaceChildren(det?T('告警中心'):packet?T('封包分析'):T('事件檢視器'),icon('arrow'));
  more.onclick=()=>det?go('alerts'):list();
- right.replaceChildren(packet?'封包分析':'程序樹',icon('arrow'));
+ right.replaceChildren(packet?T('封包分析'):T('程序樹'),icon('arrow'));
  right.onclick=()=>packet?list():go('processes');
- setText('mainReportTitle',det?'優先覆核':packet?'最近封包':'最近事件');
+ setText('mainReportTitle',det?T('優先覆核'):packet?T('最近封包'):T('最近事件'));
  if(det){
    const pending=s.alerts.filter(a=>a.disposition==='active').sort(ranked).slice(0,4);
    for(const a of pending){
-     const row=button('',()=>selectAlert(a.idx),'alertRow');row.title=a.title;
-     row.append(badge(a.score),box('stack',span('ellip',a.title),span('caption ellip',a.rule_id+'　·　'+a.actor.name+'  ('+a.actor.pid+')')),
+     const row=button('',()=>selectAlert(a.idx),'alertRow');row.title=T(a.title);
+     row.append(badge(a.score),box('stack',span('ellip',T(a.title)),span('caption ellip',a.rule_id+'　·　'+a.actor.name+'  ('+a.actor.pid+')')),
        span('mono caption',time(a.event_unix_us).slice(0,8)),icon('next',15));first.append(row)
    }
-   if(!pending.length)first.append(empty('未有待覆核告警','請同時核對收集狀態和規則覆蓋範圍。','shieldCheck'))
+   if(!pending.length)first.append(empty(T('未有待覆核告警'),T('請同時核對收集狀態和規則覆蓋範圍。'),'shieldCheck'))
  }else{
    for(const r of s.rows.slice(-4).reverse()){
      const b=button('',()=>explore(null,'',r.seq),'recentRow');
      b.append(dot(r.group),span('mono caption',time(r.time)),span('ellip',packet?r.target:r.event+'　'+r.target),icon('next',15));
      first.append(b)
    }
-   if(!n)first.append(empty('未有記錄','','list'))
+   if(!n)first.append(empty(T('未有記錄'),'','list'))
  }
  barRows(topItems(packet?s.flows:s.actors),'topProcesses',packet)
 }

@@ -39,7 +39,7 @@ def dashboard(page, output):
     assert page.locator("#alertBadge").inner_text() == "3"
     assert page.locator("#topAlerts .alertRow").count() == 3
     assert page.locator(".legendItem").count() == 5
-    assert page.locator("#state").inner_text() == "實測示例"
+    assert page.locator("#state").inner_text() == ("Demo" if page.input_value("#language") == "en" else "實測示例")
     screenshot(page, output, "Dashboard")
     page.click("#byTime")
     page.locator(".hit").first.click()
@@ -115,7 +115,7 @@ def filters(page, output):
 
 def decisions(page, proc, cli, root, output):
     choose(page,"alerts")
-    assert page.locator("#allEvidence").inner_text() == "查看全部 32 項證據"
+    assert page.locator("#allEvidence").inner_text() == ("View all 32 evidence items" if page.input_value("#language") == "en" else "查看全部 32 項證據")
     page.select_option("#level","low")
     assert page.locator("#queue .item").count() == 1
     assert page.locator(".factor").count() == 5

@@ -36,12 +36,20 @@ impl Target {
             || self.birth.is_empty()
             || self.birth.len() > 32
         {
-            return Err(invalid("封包配對需要一個有效的程序實例。"));
+            return Err(invalid(crate::locale::label(
+                "封包配對需要一個有效的程序實例。",
+                "Packet pairing requires a valid process instance.",
+            )));
         }
         windows::process_tree(Some(self.pid))?
             .into_iter()
             .find(|n| n.process.pid == self.pid && n.process.birth.as_ref() == Some(&self.birth))
-            .ok_or_else(|| invalid("指定配對程序已退出或身份改變。"))
+            .ok_or_else(|| {
+                invalid(crate::locale::label(
+                    "指定配對程序已退出或身份改變。",
+                    "The paired process has exited or its identity changed.",
+                ))
+            })
     }
 }
 
@@ -86,11 +94,12 @@ impl Observer {
     }
     pub fn finish(mut self) -> io::Result<Recording> {
         self.stop.store(true, Ordering::Release);
-        self.worker
-            .take()
-            .unwrap()
-            .join()
-            .map_err(|_| invalid("配對程序意外中止。"))?
+        self.worker.take().unwrap().join().map_err(|_| {
+            invalid(crate::locale::label(
+                "配對程序意外中止。",
+                "Paired process aborted unexpectedly.",
+            ))
+        })?
     }
 }
 impl Drop for Observer {
@@ -111,8 +120,16 @@ fn observe(
     stop: Arc<AtomicBool>,
 ) -> io::Result<Recording> {
     let pid = target.pid;
-    let mut source = Store::new("basic", format!("配對觀察 · PID {pid}"), true, req.seconds);
-    source.note = "只收集符合封包範圍的指定 PID 網絡 ETW，未收集 DNS Client 或其他程序。".into();
+    let mut source = Store::new(
+        "basic",
+        format!(
+            "{} {pid}",
+            crate::locale::label("配對觀察 · PID", "Pairing observation · PID")
+        ),
+        true,
+        req.seconds,
+    );
+    source.note = crate::locale::label("只收集符合封包範圍的指定 PID 網絡 ETW，未收集 DNS Client 或其他程序。","Only network ETW for the specified PIDs within packet scope was collected; DNS Client and other processes were not.").into();
     source.row(
         &json!({"event":"basic_start","event_unix_us":from,"pid":pid,"birth":target.birth,
         "network_etw":true,"packet_scope":{"interface":req.ip,"port":req.port,"peer":req.peer}}),

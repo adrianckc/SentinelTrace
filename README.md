@@ -1,10 +1,12 @@
 # SentinelTrace
 
-[Windows x64 · v1.1.0](#windows-download) · [Quick start](#quick-start) · [快速入門](#快速入門)
-
 SentinelTrace is a Windows investigation tool built with Rust. Follow an alert through process, file, Registry, DNS and network events on one timeline.
 
 SentinelTrace 是用 Rust 編寫的 Windows 調查工具。從一項告警出發，在同一條時間線追查程序、檔案、登錄檔、DNS 和網絡活動。
+
+**[Download v1.1.1 · Windows x64][zip]** · [SHA-256][sha] · [Release notes][release] · [Quick start](#quick-start) · [快速入門](#快速入門)
+
+Select **EN** or **繁中** in the toolbar. SentinelTrace remembers your choice. 在工具列切換英文或香港繁體中文，重新開啟時會保留選擇。
 
 ## ST-007 · Which PID?
 
@@ -12,7 +14,11 @@ In this synthetic case, two processes share the name `python.exe`. Did the one t
 
 兩個程序都叫 `python.exe`。寫入檔案和建立 TCP 連線的是同一個程序嗎？試比較第 **48、50、63** 號事件的 **PID**。
 
-**[Six events · 六項事件](Preview/Events.png)** · [Alert · 告警](Preview/Evidence.png)
+[![English demo of the ST-007 investigation in SentinelTrace · 按圖下載英文示範](Preview/Demo-en.png)][demo]
+
+**[English demo · 英文示範影片 (MP4, 43.5 s)][demo]** · [English captions · 英文字幕 (SRT)][captions] · [Six events · 六項事件](Preview/Events-en.png) · [告警畫面](Preview/Evidence.png)
+
+The video uses the built-in example, with English narration and on-screen captions. Your browser may download the MP4. 影片採用內置示例，附英文旁白及字幕。瀏覽器可能會直接下載影片。
 
 <details>
 <summary>Check your answer · 查看答案</summary>
@@ -34,23 +40,23 @@ Unsigned binaries · Requires [WebView2][webview] · Starts with synthetic data,
 
 [Screenshots · 功能截圖](#screenshots) · [Codex MCP](#codex-mcp) · [Build · 建置](#開發及驗證)
 
-![SentinelTrace dashboard with 64 demo events, three alerts and two active processes · 示例總覽](Preview/Dashboard.png)
+![SentinelTrace dashboard with 64 demo events, three alerts and two active processes · 示例總覽](Preview/Dashboard-en.png)
 
-*Desktop interface in Hong Kong Traditional Chinese · 香港繁體中文介面 · HKT (UTC+8)*
+[English timeline](Preview/Events-en.png) · [香港繁體中文介面](Preview/Dashboard.png) · HKT (UTC+8)
 
 ## Quick start
 
-1. **[Download the Windows x64 ZIP][zip]** and compare its SHA-256 with the [published checksum][sha]. The executables are unsigned. The desktop app needs [Microsoft Edge WebView2 Runtime][webview].
-2. **Extract the entire ZIP** into a writable local folder. Keep both executables and `SentinelTrace.portable` together. Launch `sentineltrace-desktop.exe` as a standard user. It opens a demo without starting a capture.
-3. **Investigate an alert.** Open **告警中心** (Alerts), select **ST-007**, then click **查看全部 6 項證據**. Compare the parent’s file write with the child’s read and TCP connection. Click **返回告警中心** to return to the alert.
-4. **Inspect a packet.** Use **開啟** (Open) to load `Example.pcapng`. Filter with `udp && dns`, expand the DNS layer and compare the highlighted bytes. This is a separate synthetic capture.
+1. **[Download the Windows x64 ZIP][zip]** and compare its SHA-256 with the checksum supplied with that build. The executables are unsigned. The desktop app needs [Microsoft Edge WebView2 Runtime][webview].
+2. **Extract the entire ZIP** into a new writable folder. Keep any previous installation and its Data folder separate. Keep both executables and `SentinelTrace.portable` together. Launch `sentineltrace-desktop.exe` as a standard user. It opens a demo without starting a capture.
+3. **Investigate an alert.** Select **EN** and open **Alert Center**. Select **ST-007**, then click **View all 6 evidence items**. Compare the parent’s file write with the child’s read and TCP connection. Click **Back to Alert Center** to return to the alert.
+4. **Inspect a packet.** Use **Open** to load `Example.pcapng`. Filter with `udp && dns`, expand the DNS layer and compare the highlighted bytes. This is a separate synthetic capture.
 
-For an authorized live check, choose **開始監察 → 程序及網絡**, enter a running PID and select a duration. Windows requests elevation for the full timeline and packet capture. Pausing the display keeps collection running. Export or archive the results before closing. To keep a local history, create a SQLCipher vault under **整合設定 → 資料保護** with a unique passphrase of at least 12 characters. Save the passphrase in a password manager.
+For an authorized live check, choose **Start capture → Processes and Network**, enter a running PID and select a duration. Windows requests elevation for the full timeline and packet capture. Pausing the display keeps collection running. Export or archive the results before closing. To keep a local history, create a SQLCipher vault under **Integrations → Data Protection** with a unique passphrase of at least 12 characters. Save the passphrase in a password manager.
 
 ## 快速入門
 
-1. **[下載 Windows x64 便攜版][zip]**，對照 [SHA-256 校驗清單][sha]。兩個執行檔均未經數碼簽署。桌面版需要 [WebView2 Runtime][webview]。
-2. **完整解壓**到可寫入的本機資料夾。保留兩個執行檔和 `SentinelTrace.portable`，以一般權限開啟 `sentineltrace-desktop.exe`。首次啟動只會顯示示例。
+1. **[下載 Windows x64 便攜版][zip]**，對照隨附的 SHA-256 校驗清單。兩個執行檔均未經數碼簽署。桌面版需要 [WebView2 Runtime][webview]。
+2. **完整解壓**到新的本機資料夾，原有安裝及 Data 目錄請保留在原處。保留兩個執行檔和 `SentinelTrace.portable`，以一般權限開啟 `sentineltrace-desktop.exe`。首次啟動只會顯示示例。
 3. **追查告警**　在「告警中心」選取 **ST-007**，按「查看全部 6 項證據」。先看父程序寫入檔案，再追查子程序讀取檔案及建立 TCP 連線的次序。
 4. **分析封包**　按「開啟」載入另一份合成示例 `Example.pcapng`，輸入 `udp && dns`，展開 DNS 層，對照右方標示的位元組。
 
@@ -62,7 +68,7 @@ For an authorized live check, choose **開始監察 → 程序及網絡**, enter
 Run in the download folder and compare the result with the ZIP entry in [SHA256SUMS][sha]. 在下載資料夾執行以下指令，核對清單內 ZIP 檔的雜湊值。
 
 ```powershell
-Get-FileHash .\SentinelTrace-v1.1.0-portable-win-x64.zip -Algorithm SHA256
+Get-FileHash .\SentinelTrace-v1.1.1-portable-win-x64.zip -Algorithm SHA256
 ```
 
 </details>
@@ -92,7 +98,7 @@ Filter the timeline with `rule == ST-007` to review the six related events. 在�
 
 ![Timeline filtered to the six ST-007 events · 關聯事件時間線](Preview/Events.png)
 
-Archive sessions in **歷史調查** (History), then export HTML or JSON. 在「歷史調查」選取已封存的工作階段，按「匯出調查報告」。分享前請檢查檔案路徑、網域及位址。
+Archive sessions in **History**, then export HTML or JSON. 在「歷史調查」選取已封存的工作階段，按「匯出調查報告」。分享前請檢查檔案路徑、網域及位址。
 
 ![Offline report covering three example sessions · 跨工作階段調查報告](Preview/Report.png)
 
@@ -112,7 +118,7 @@ codex mcp add sentineltrace -- $exe --mcp --desktop
 codex mcp get sentineltrace
 ```
 
-**Already registered?** Run only the last command first. If you moved the app, update the existing entry in `~/.codex/config.toml`. The desktop app can generate it under **整合設定 → MCP 伺服器 → Codex TOML**.
+**Already registered?** Run only the last command first. If you moved the app, update the existing entry in `~/.codex/config.toml`. The desktop app can generate it under **Integrations → MCP Server → Codex TOML**.
 
 **已登記舊版本？** 先執行最後一行核對路徑。搬移後可用「整合設定 → MCP 伺服器 → Codex TOML」產生新設定，取代原有同名區段。以下路徑只作示例，兩種登記方法選其一。
 
@@ -134,7 +140,7 @@ Start a new Codex session and try either prompt. 開啟新的 Codex 工作階段
 
 ### 3. Share selected sessions · 限時分享
 
-Use the same portable folder for Codex and the desktop app. Unlock the archive, select **1–20** session IDs in **整合設定 → MCP 伺服器** and confirm. Sharing stops after **15 minutes**, when you lock or close the app, or when you click **停止 MCP 分享**.
+Use the same portable folder for Codex and the desktop app. Unlock the archive, select **1–20** session IDs in **Integrations → MCP Server** and confirm. Sharing stops after **15 minutes**, when you lock or close the app, or when you click **Stop MCP Sharing**.
 
 請使用同一套便攜版程式。解鎖歷史庫後，在「整合設定 → MCP 伺服器」選擇「桌面限時分享」，核對 **1 至 20 個**工作階段 ID 再確認。分享會在 **15 分鐘**後結束，亦可手動停止、上鎖或關閉視窗。
 
@@ -148,9 +154,11 @@ Use the same portable folder for Codex and the desktop app. Unlock the archive, 
 
 **Platform scope**　Live collection and the desktop app run on Windows. Linux support is limited to offline CLI workflows. Review collection gaps before interpreting a result with zero alerts.
 
-[zip]: https://github.com/adrianckc/SentinelTrace/releases/download/v1.1.0/SentinelTrace-v1.1.0-portable-win-x64.zip
-[sha]: https://github.com/adrianckc/SentinelTrace/releases/download/v1.1.0/SHA256SUMS-v1.1.0-portable.txt
-[release]: https://github.com/adrianckc/SentinelTrace/releases/tag/v1.1.0
+[demo]: https://github.com/adrianckc/SentinelTrace/releases/download/v1.1.1/SentinelTrace-EN.mp4
+[captions]: https://github.com/adrianckc/SentinelTrace/releases/download/v1.1.1/SentinelTrace-EN.srt
+[zip]: https://github.com/adrianckc/SentinelTrace/releases/download/v1.1.1/SentinelTrace-v1.1.1-portable-win-x64.zip
+[sha]: https://github.com/adrianckc/SentinelTrace/releases/download/v1.1.1/SHA256SUMS-v1.1.1-portable.txt
+[release]: https://github.com/adrianckc/SentinelTrace/releases/tag/v1.1.1
 [webview]: https://developer.microsoft.com/en-us/microsoft-edge/webview2/
 
 ---

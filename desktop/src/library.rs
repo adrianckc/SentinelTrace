@@ -105,7 +105,7 @@ impl Library {
                 .is_some_and(|s| s == sentineltrace::vault::VAULT_NAME)
             && self.path.try_exists()?
         {
-            return Err(invalid("偵測到新加密庫。請重新開啟程式，避免寫入舊庫。").into());
+            return Err(invalid(crate::locale::label("偵測到新加密庫。請重新開啟程式，避免寫入舊庫。","New encrypted archive detected. Restart the application to avoid writing to the old archive.")).into());
         }
         Database::open_keyed(&self.path, write, self.key.as_deref())
     }
@@ -169,14 +169,32 @@ impl Library {
         };
         let outcome =
             std::panic::catch_unwind(std::panic::AssertUnwindSafe(|| self.store(st, "", persist)))
-                .unwrap_or_else(|_| Err(invalid("本機處理意外中止。").into()));
+                .unwrap_or_else(|_| {
+                    Err(invalid(crate::locale::label(
+                        "本機處理意外中止。",
+                        "Local processing terminated unexpectedly.",
+                    ))
+                    .into())
+                });
         let mut s = st.lock().unwrap_or_else(|e| e.into_inner());
         s.indexing = false;
         if let Err(err) = outcome {
             s.archive_error = if persist {
-                format!("未能存入歷史，記錄仍在記憶體。{err}")
+                format!(
+                    "{}{err}",
+                    crate::locale::label(
+                        "未能存入歷史，記錄仍在記憶體。",
+                        "Could not save to history. Records remain in memory. "
+                    )
+                )
             } else {
-                format!("未能建立暫時分析。{err}")
+                format!(
+                    "{}{err}",
+                    crate::locale::label(
+                        "未能建立暫時分析。",
+                        "Could not create a temporary analysis. "
+                    )
+                )
             };
         }
     }
@@ -189,7 +207,12 @@ impl Library {
                 .lock()
                 .unwrap()
                 .as_mut()
-                .ok_or_else(|| invalid("暫時分析已結束。"))?
+                .ok_or_else(|| {
+                    invalid(crate::locale::label(
+                        "暫時分析已結束。",
+                        "Temporary analysis ended.",
+                    ))
+                })?
                 .transient_profile(&self.path, self.key.as_deref())
         }
     }
@@ -220,7 +243,11 @@ impl Library {
                 let rules = self.rules();
                 let assessment = if let Some(target) = target {
                     if target.pid == 0 || target.birth.is_empty() || target.birth.len() > 32 {
-                        return Err(invalid("請重新選擇程序。").into());
+                        return Err(invalid(crate::locale::label(
+                            "請重新選擇程序。",
+                            "Please reselect the process.",
+                        ))
+                        .into());
                     }
                     reputation::inspect_pid(
                         target.pid,
@@ -229,7 +256,12 @@ impl Library {
                         rules.as_ref(),
                     )?
                 } else {
-                    let path = output.ok_or_else(|| invalid("請選擇檔案。"))?;
+                    let path = output.ok_or_else(|| {
+                        invalid(crate::locale::label(
+                            "請選擇檔案。",
+                            "Please select a file.",
+                        ))
+                    })?;
                     reputation::inspect_file(&path, expected, rules.as_ref())?
                 };
                 let prior = if self.path.try_exists()? {
@@ -248,9 +280,12 @@ impl Library {
                 let new = if clear {
                     None
                 } else {
-                    let path = output
-                        .as_deref()
-                        .ok_or_else(|| invalid("請選擇 YARA 規則。"))?;
+                    let path = output.as_deref().ok_or_else(|| {
+                        invalid(crate::locale::label(
+                            "請選擇 YARA 規則。",
+                            "Please select YARA rules.",
+                        ))
+                    })?;
                     Some(Rules::load(path)?)
                 };
                 let data = json!({"name":output.as_deref().map(filename),"rules":new.as_ref().map(|r|&r.info)});
@@ -274,7 +309,11 @@ impl Library {
             Task::CurrentProfile { .. } => ("current_profile", self.current_profile(&st)?),
             Task::Baseline { sid, enable } => {
                 if !self.path.try_exists()? {
-                    return Err(invalid("找不到本機歷史庫。").into());
+                    return Err(invalid(crate::locale::label(
+                        "找不到本機歷史庫。",
+                        "Local archive not found.",
+                    ))
+                    .into());
                 }
                 let mut data = self.open(true)?.baseline(sid, enable)?;
                 let inspected = {
@@ -289,7 +328,9 @@ impl Library {
             }
             Task::Verify => ("verify", read()?.verify()?),
             Task::Report { spec, intel } => {
-                let output = output.ok_or_else(|| invalid("未選擇檔案。"))?;
+                let output = output.ok_or_else(|| {
+                    invalid(crate::locale::label("未選擇檔案。", "No file selected."))
+                })?;
                 let active = intel.then(|| self.intel.require()).transpose()?;
                 let mut data = read()?.export_with_intel(&spec, &output, active.as_deref())?;
                 data["name"] = filename(&output).into();
@@ -304,7 +345,12 @@ impl Library {
                         .lock()
                         .unwrap()
                         .as_mut()
-                        .ok_or_else(|| invalid("暫時配對已結束。"))?
+                        .ok_or_else(|| {
+                            invalid(crate::locale::label(
+                                "暫時配對已結束。",
+                                "Temporary pairing ended.",
+                            ))
+                        })?
                         .links(1, offset)?
                 };
                 links["id"] = id.into();
@@ -326,19 +372,31 @@ impl Library {
             Task::Links { id, .. } | Task::Archive { id, .. } | Task::CurrentProfile { id }
                 if *id != current =>
             {
-                return Err(invalid("工作階段已變更。"));
+                return Err(invalid(crate::locale::label(
+                    "工作階段已變更。",
+                    "Session changed.",
+                )));
             }
             Task::Archive { .. } if st.lock().unwrap().archive_id.is_some() => {
-                return Err(invalid("目前記錄已在歷史庫。"));
+                return Err(invalid(crate::locale::label(
+                    "目前記錄已在歷史庫。",
+                    "Current records are already in the archive.",
+                )));
             }
             Task::Inspect { target: None, .. } | Task::Yara { clear: false } => {
                 let dialog = FileDialog::new().set_parent(window);
                 let dialog = if matches!(task, Task::Yara { .. }) {
                     dialog
-                        .set_title("載入本機 YARA 規則")
+                        .set_title(crate::locale::label(
+                            "載入本機 YARA 規則",
+                            "Load Local YARA Rules",
+                        ))
                         .add_filter("YARA", &["yar", "yara"])
                 } else {
-                    dialog.set_title("選擇要分析的本機檔案")
+                    dialog.set_title(crate::locale::label(
+                        "選擇要分析的本機檔案",
+                        "Select the local file to analyze",
+                    ))
                 };
                 output = dialog.pick_file();
                 if output.is_none() {
@@ -361,7 +419,10 @@ impl Library {
                 let ext = &spec.format;
                 output = FileDialog::new()
                     .set_parent(window)
-                    .set_title("匯出調查報告")
+                    .set_title(crate::locale::label(
+                        "匯出調查報告",
+                        "Export Investigation Report",
+                    ))
                     .set_file_name(format!("Investigation.{ext}"))
                     .add_filter(ext.to_ascii_uppercase(), &[ext])
                     .save_file();
@@ -380,7 +441,10 @@ impl Library {
                         if let Some(e) = e.downcast_ref::<io::Error>()
                             && e.kind() == io::ErrorKind::AlreadyExists
                         {
-                            return invalid("檔案已存在，原有檔案未被改動。");
+                            return invalid(crate::locale::label(
+                                "檔案已存在，原有檔案未被改動。",
+                                "File already exists; the original file was left unchanged.",
+                            ));
                         }
                         io::Error::other(e)
                     })
@@ -394,7 +458,15 @@ pub fn summary(st: &Shared, result: Result<Value>) {
         Ok(p) => {
             s.profile_summary = json!({"score":p["score"],"state":p["behavior"]["state"],"flags":p["behavior"]["total"],"hits":p["assessment"]["yara"]["matches"].as_array().map_or(0,Vec::len)})
         }
-        Err(e) => s.inspection_error = format!("未能比較行為基線。{e}"),
+        Err(e) => {
+            s.inspection_error = format!(
+                "{}{e}",
+                crate::locale::label(
+                    "未能比較行為基線。",
+                    "Could not compare behavior against the baseline. "
+                )
+            )
+        }
     }
 }
 fn filename(p: &Path) -> String {
@@ -411,9 +483,12 @@ pub fn poll(job: &mut Option<Job>) -> io::Result<String> {
     let Some(handle) = job.take() else {
         return Ok(json!({"type":"history","kind":"cancel"}).to_string());
     };
-    handle
-        .join()
-        .unwrap_or_else(|_| Err(invalid("歷史查詢意外中止。")))
+    handle.join().unwrap_or_else(|_| {
+        Err(invalid(crate::locale::label(
+            "歷史查詢意外中止。",
+            "Archive query aborted unexpectedly.",
+        )))
+    })
 }
 #[cfg(test)]
 mod tests {

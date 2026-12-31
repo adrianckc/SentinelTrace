@@ -13,7 +13,7 @@ use std::{
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
-const HELP: &str = "SentinelTrace 1.1.0 | Windows activity monitor
+const HELP: &str = "SentinelTrace 1.1.1 | Windows activity monitor
 
 Usage: sentineltrace [OPTIONS]
   --mcp --demo       Local, read-only MCP server over stdio (sample data)
@@ -54,7 +54,8 @@ Usage: sentineltrace [OPTIONS]
   --peer IP          Only display/save packets with this source or destination
   --dns-port N       Also parse DNS on this TCP/UDP port (default 53, 5353)
   --json             JSON Lines to stdout instead of text
-  -h, --help         Show this help
+  -h, --help         Show this help in English
+  --help-zh-HK       Show help in Traditional Chinese (Hong Kong)
   -V, --version      Print version
 
 Ctrl+C stops monitoring. Times are UTC observations. Short activity can be missed.
@@ -109,6 +110,10 @@ fn parse(args: impl Iterator<Item = String>) -> Result<Option<Options>, String> 
                 .ok_or_else(|| format!("missing value for {flag}"))
         };
         match flag.as_str() {
+            "--help-zh-HK" => {
+                print!("{}", include_str!("help.zh-HK.txt"));
+                return Ok(None);
+            }
             "-h" | "--help" => {
                 println!("{HELP}");
                 return Ok(None);

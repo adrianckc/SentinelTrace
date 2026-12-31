@@ -318,7 +318,7 @@ def main():
     exe=a.desktop.resolve()
     cli=exe.with_name("sentineltrace.exe")
     assert not ctypes.windll.shell32.IsUserAnAdmin(), "Run from an ordinary console"
-    assert subprocess.check_output([cli,"--version"]).strip()==b"sentineltrace 1.1.0"
+    assert subprocess.check_output([cli,"--version"]).strip()==b"sentineltrace 1.1.1"
     if a.mode in ("basic","close","cross"):
         with tempfile.TemporaryDirectory(prefix="gui07-",dir=Path("target").resolve()) as folder:
             if a.mode=="cross":

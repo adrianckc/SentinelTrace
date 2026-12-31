@@ -10,8 +10,10 @@
 <link rel="stylesheet" href="intel.css">
 <link rel="stylesheet" href="integrations.css">
 <link rel="stylesheet" href="protection.css">
+<link rel="stylesheet" href="theme.css">
 </head>
 <body>
+<a class="skipNav" href="#heading">跳至主要內容</a>
 <aside id="rail">
   <div class="brand"><svg width="32" height="34" viewBox="0 0 32 34" aria-hidden="true" fill="none"><path d="M16 2 29 7v10q0 8-13 15Q3 25 3 17V7Z" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/><path d="M6 17h6l3-7 3 13 3-6h5" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/></svg><strong>SentinelTrace</strong></div>
   <div class="group">監察</div>
@@ -34,14 +36,16 @@
   <div class="railEnd">
     <button id="sample" data-icon="sample" title="實測示例"><span>實測示例</span></button>
     <button id="help" data-icon="help" title="使用說明"><span>使用說明</span></button>
-    <div class="version"><i></i><span>本機分析</span><small id="version">v1.1.0</small></div>
+    <div class="version"><i></i><span>本機分析</span><small id="version">v1.1.1</small></div>
   </div>
 </aside>
-<main>
+<main aria-labelledby="heading">
   <header>
-    <h1 id="heading">總覽</h1>
+    <h1 tabindex="-1" id="heading" aria-live="polite">總覽</h1>
     <div class="session"><span class="tag" id="state">載入中</span><span id="source"></span></div>
     <div class="actions">
+      <select id="language" aria-label="Language / 語言" title="Language / 語言"><option value="en">EN</option><option value="zh-HK">繁中</option></select>
+      <button id="theme" aria-pressed="false" aria-label="深色模式" title="深色模式">◐</button>
       <button id="open" data-icon="folder" title="開啟記錄 (Ctrl+O)">開啟</button>
       <button id="save" data-icon="export" title="另存完整記錄 (Ctrl+S)">匯出</button>
       <button id="pause" data-icon="pause" hidden>暫停畫面</button>
@@ -74,7 +78,7 @@
     <section id="packetStart" hidden></section>
     <div id="lens" hidden><button id="backFromLens" class="text" data-icon="back"></button><strong id="lensTitle"></strong><button id="resetLens" class="text" data-icon="x">取消範圍</button></div>
     <div class="bar">
-      <div class="search"><span data-icon="search"></span><input type="search" id="query" aria-label="顯示篩選器" placeholder="搜尋事件，或輸入 pid == 1001 && (dns || tcp)" autocomplete="off" spellcheck="false" maxlength="1200"><kbd>Ctrl F</kbd></div>
+      <div class="search"><span data-icon="search"></span><input type="search" id="query" aria-describedby="queryError" aria-keyshortcuts="Control+F" aria-label="顯示篩選器" placeholder="搜尋事件，或輸入 pid == 1001 && (dns || tcp)" autocomplete="off" spellcheck="false" maxlength="1200"><kbd>Ctrl F</kbd></div>
       <button id="addFilter" data-icon="filter">條件</button>
       <button id="filterHelp" data-icon="help" class="iconBtn" title="篩選語法" aria-label="篩選語法"></button>
       <button id="bookmarkOnly" data-icon="pin" class="iconBtn" title="只看標記" aria-label="只看標記"></button>
@@ -85,7 +89,7 @@
     <div id="facets" class="tabs"></div>
     <div id="gridArea">
       <div id="grid" tabindex="0" role="grid" aria-label="記錄列表"><div id="columns" role="row"></div><div id="rows"></div></div>
-      <div id="splitter" title="拖曳調整詳情高度" role="separator"></div>
+      <div id="splitter" title="拖曳或按上下鍵調整詳情高度，按 Home 重設" aria-label="詳情高度" tabindex="0" aria-controls="inspector" aria-orientation="horizontal" aria-valuenow="35" role="separator"></div>
       <section id="inspector" aria-label="所選記錄詳情">
         <div class="sectionTitle"><h2 id="detailTitle">詳細資料</h2><div class="actions" id="detailTools"></div></div>
         <div id="detail"></div>
@@ -390,9 +394,9 @@
     <div class="dialogFoot"><button type="button" id="secureCancel">取消</button><button type="submit" id="secureSubmit" class="primary"></button></div>
   </form>
 </dialog>
-<dialog id="capture">
+<dialog id="capture" aria-labelledby="captureTitle">
  <form id="captureForm">
-  <div class="sectionTitle"><h2>開始監察</h2><button type="button" data-close class="iconBtn" data-icon="x" aria-label="關閉"></button></div>
+  <div class="sectionTitle"><h2 id="captureTitle">開始監察</h2><button type="button" data-close class="iconBtn" data-icon="x" aria-label="關閉"></button></div>
   <div id="modes" class="switch">
    <button type="button" data-mode="basic" data-icon="pulse">程序及網絡</button>
    <button type="button" data-mode="timeline" data-icon="list">完整時間線</button>
@@ -421,7 +425,9 @@
   <div class="dialogFoot"><span id="privilege"></span><button type="button" data-close>取消</button><button id="begin" type="submit" class="primary" data-icon="play">開始</button></div>
  </form>
 </dialog>
-<dialog id="modal"><div class="sectionTitle"><h2 id="modalTitle"></h2><button data-close class="iconBtn" data-icon="x" aria-label="關閉"></button></div><div id="modalContent"></div></dialog>
+<dialog id="modal" aria-labelledby="modalTitle"><div class="sectionTitle"><h2 id="modalTitle"></h2><button data-close class="iconBtn" data-icon="x" aria-label="關閉"></button></div><div id="modalContent"></div></dialog>
+<script src="english.js"></script>
+<script src="locale.js"></script>
 <script src="filter.js"></script>
 <script src="core.js"></script>
 <script src="dashboard.js"></script>

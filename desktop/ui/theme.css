@@ -1,0 +1,58 @@
+header #language,header #theme{font:inherit;height:35px;padding:0 8px;border:1px solid var(--edge);border-radius:5px;background:var(--bg);color:var(--ink);cursor:pointer}
+header #theme{font-size:19px;min-width:34px}
+:focus-visible{outline:3px solid #207acd;outline-offset:2px}
+:lang(en) nav button{font-size:13px}
+@media(max-width:1080px){header #source{display:none}header .actions{gap:5px}header h1{font-size:18px}}
+@media(max-width:890px){header .actions button svg{display:none}header .actions button{padding-inline:7px}header{gap:7px}}
+:root.dark{color-scheme:dark;--bg:#0f1c27;--nav:#0b1823;--edge:#405366;--muted:#adc2d6;--ink:#e3edf6;--quiet:#bed0de;--tint:#164640;--accent:#66ddc7}
+.dark body :is(main,dialog,header,footer,section,article,aside,div,button,table,th,td,tr,summary,details,pre,code,input,textarea,select,option,ul,li,fieldset){
+ background-color:#172939!important;color:var(--ink)!important;border-color:var(--edge)!important
+}
+.dark body :is(main,section,pre,code,th,input,textarea,select,footer){background-color:var(--bg)!important}
+.dark body :is(span:not(.dot,.barFill),label,strong,b,small,h1,h2,h3,h4,p,a,dt,dd){color:var(--ink)!important;background-color:transparent!important}
+.dark body :is(.caption,.muted,small){color:var(--muted)!important}
+.dark body :is(button:hover,button.active,button[aria-pressed=true],button.primary,.selected,[aria-selected=true],tr:hover td){background-color:#19534e!important;color:white!important}
+.dark body :is(button.danger,.high,.critical,.error){color:#ffafb6!important}
+.dark button:disabled{opacity:.6}
+.dark :focus-visible{outline-color:#71d4ff}
+.dark svg text{fill:var(--ink)}
+.dark input::placeholder,.dark textarea::placeholder{color:#acbecd}
+
+.dark body #donut .donutText{background-color:transparent!important}
+.dark .risk .dot{background:currentColor}
+
+.dark body #rail button[aria-current],.dark body button.on{background-color:#19534e!important;color:#aaffef!important}
+.dark body .hexRow span.lit{background-color:#86eee1!important;color:#08272a!important}
+.dark body .risk.medium{color:#ffd893!important}
+.dark body .risk.low{color:#9cd4ff!important}
+.dark body button:focus-visible{outline:2px solid #71d4ff;outline-offset:-3px}
+
+.skipNav{position:fixed;top:8px;left:12px;z-index:999;background:var(--ink);color:var(--bg);padding:9px 15px;border-radius:5px;transform:translateY(-150%)}
+.skipNav:focus{transform:none}
+#splitter:focus-visible{outline-offset:-2px}
+#splitter:focus-visible:before{width:90px;background:var(--accent)}
+#rail button:focus-visible{outline:2px solid #8bf3ea;outline-offset:-3px}
+#rail .version{padding-inline:6px;gap:5px}
+#rail .version small{font-size:11px}
+#heading:focus{outline-offset:2px}
+#queue button.on,#queue button[aria-pressed=true]{box-shadow:inset 4px 0 var(--accent)}
+@media (max-width:1020px){
+ header .actions{gap:6px}
+ #rail button[aria-current]{box-shadow:inset 3px 0 #68e2ca}
+ .alertRow .ellip{white-space:normal;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+}
+@media (forced-colors:active){
+ :focus-visible{outline:3px solid Highlight!important;outline-offset:-3px!important}
+ [aria-current=page],[aria-selected=true],button.on,.lit{outline:2px solid Highlight!important;outline-offset:-2px!important}
+ button,select,input,textarea{border:1px solid ButtonText!important}
+ #splitter:before{background:ButtonText}
+}
+@media (prefers-reduced-motion:reduce){
+ *,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+}
+
+@media (forced-colors:active){
+ #rail button .ico,#rail button[aria-current] .ico,.brand svg,.ico{color:ButtonText!important;stroke:ButtonText!important}
+ #rail button[aria-current] .ico{stroke:Highlight!important}
+ button:disabled .ico{stroke:GrayText!important}
+}

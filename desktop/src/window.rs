@@ -67,7 +67,12 @@ fn init(args: Vec<OsString>) -> io::Result<App> {
         let dir = data
             .clone()
             .or_else(|| env::var_os("LOCALAPPDATA").map(|v| PathBuf::from(v).join("SentinelTrace")))
-            .ok_or_else(|| invalid("請用 --db 指定本機資料庫路徑。"))?;
+            .ok_or_else(|| {
+                invalid(crate::locale::label(
+                    "請用 --db 指定本機資料庫路徑。",
+                    "Use --db to specify the local database path.",
+                ))
+            })?;
         sentineltrace::vault::preferred(&dir)?
     };
     let mut app = App::new(path, data);
@@ -122,11 +127,43 @@ fn icon() -> Option<Icon> {
     Icon::from_rgba(pixels, 64, 64).ok()
 }
 
+// WebView2 can retain its singleton lock for several seconds after WM_CLOSE.
+// Reuse the first unlocked private profile. Never delete a browser lock or
+// touch a live profile. Bound the number of alternate cache directories.
+fn runtime_profile(base: PathBuf) -> PathBuf {
+    use std::os::windows::fs::OpenOptionsExt;
+    // A burst of restarts can occupy every slot. Briefly recheck the
+    // oldest locks before handing control back to WebView2's own wait.
+    let deadline = Instant::now() + Duration::from_millis(1250);
+    loop {
+        for slot in 0..12 {
+            let dir = if slot == 0 {
+                base.clone()
+            } else {
+                base.join(format!("Runtime-{slot}"))
+            };
+            let lock = dir.join("EBWebView").join("lockfile");
+            match std::fs::OpenOptions::new()
+                .read(true)
+                .share_mode(0)
+                .open(lock)
+            {
+                Err(e) if e.raw_os_error() == Some(32) => continue,
+                _ => return dir,
+            }
+        }
+        if Instant::now() >= deadline {
+            return base;
+        }
+        std::thread::sleep(Duration::from_millis(40));
+    }
+}
+
 pub fn run(args: Vec<OsString>) -> Result<(), Box<dyn std::error::Error>> {
     let mut app = init(args)?;
     let event_loop = EventLoopBuilder::<String>::with_user_event().build();
     let window = WindowBuilder::new()
-        .with_title("SentinelTrace Desktop · 1.1.0")
+        .with_title(concat!("SentinelTrace Desktop · ",env!("CARGO_PKG_VERSION")))
         .with_window_icon(icon())
         .with_inner_size(LogicalSize::new(1376., 878.))
         .with_min_inner_size(LogicalSize::new(900., 600.))
@@ -155,9 +192,25 @@ pub fn run(args: Vec<OsString>) -> Result<(), Box<dyn std::error::Error>> {
                 .join("SentinelTrace")
                 .join("DesktopWebView")
         });
-    let mut context = WebContext::new(Some(profile));
+    // Keep WebView2 private. Persist only fixed, empty preference markers.
+    let prefs = profile.join("Appearance");
+    let lang = if prefs.join("en").is_file() {
+        "en"
+    } else if prefs.join("zh-HK").is_file() {
+        "zh-HK"
+    } else {
+        ""
+    };
+    crate::locale::select(lang);
+    let lang = crate::locale::label("zh-HK", "en");
+    let init = format!(
+        "window.appearance=['{lang}',{}];",
+        prefs.join("dark").is_file()
+    );
+    let mut context = WebContext::new(Some(runtime_profile(profile)));
     let view=WebViewBuilder::new_with_web_context(&mut context)
         .with_incognito(true)
+        .with_initialization_script(&init)
         .with_additional_browser_args("--disable-background-networking --disable-sync")
         .with_general_autofill_enabled(false)
         .with_default_context_menus(false)
@@ -191,6 +244,9 @@ pub fn run(args: Vec<OsString>) -> Result<(), Box<dyn std::error::Error>> {
                 "/packet.js"=>("application/javascript",include_bytes!("../ui/packet.js")),
                 "/analysis.js"=>("application/javascript",include_bytes!("../ui/analysis.js")),
                 "/dialogs.js"=>("application/javascript",include_bytes!("../ui/dialogs.js")),
+                "/english.js"=>("application/javascript",include_bytes!("../ui/english.js")),
+                "/locale.js"=>("application/javascript",include_bytes!("../ui/locale.js")),
+                "/theme.css"=>("text/css",include_bytes!("../ui/theme.css")),
                 "/app.js"=>("application/javascript",include_bytes!("../ui/app.js")),
                 "/filter.js"=>("application/javascript",include_bytes!("../ui/filter.js")),
                 _=>return Response::builder().status(404).body(Vec::new().into()).unwrap()
@@ -201,7 +257,20 @@ pub fn run(args: Vec<OsString>) -> Result<(), Box<dyn std::error::Error>> {
                 .header("X-Content-Type-Options","nosniff").body(data.into()).unwrap()
         })
         .with_ipc_handler(move|r|{
-            if r.uri()==ORIGIN&&r.body().len()<=512*1024{let _=proxy.send_event(r.into_body());}
+            if r.uri()!=ORIGIN || r.body().len()>512*1024 {return}
+            let flags = match r.body().as_str(){
+                "ui:en"=>{crate::locale::select("en");[("en",true),("zh-HK",false)]},
+                "ui:zh-HK"=>{crate::locale::select("zh-HK");[("en",false),("zh-HK",true)]},
+                "ui:dark"=>[("dark",true),("light",false)],
+                "ui:light"=>[("dark",false),("light",true)],
+                _=>{let _=proxy.send_event(r.into_body());return}
+            };
+            if std::fs::create_dir_all(&prefs).is_ok(){
+                for (key,enabled) in flags{
+                    if enabled {let _=std::fs::File::create_new(prefs.join(key));}
+                    else {let _=std::fs::remove_file(prefs.join(key));}
+                }
+            }
         })
         .with_url("sentinel://localhost/")
         .build(&window)?;
@@ -226,7 +295,7 @@ pub fn run(args: Vec<OsString>) -> Result<(), Box<dyn std::error::Error>> {
             } => {
                 app.begin_close();
                 if app.busy() {
-                    window.set_title("SentinelTrace · 正在停止收集");
+                    window.set_title(crate::locale::label("SentinelTrace · 正在停止收集","SentinelTrace · Stopping collection"));
                     closing = true;
                     *control = ControlFlow::WaitUntil(Instant::now() + Duration::from_millis(30))
                 } else {
@@ -244,11 +313,11 @@ pub fn run(args: Vec<OsString>) -> Result<(), Box<dyn std::error::Error>> {
                 };
                 data.zeroize();
                 let response = req
-                    .map_err(|_| invalid("請檢查操作參數。"))
+                    .map_err(|_| invalid(crate::locale::label("請檢查操作參數。","Check the command-line parameters.")))
                     .and_then(|req| app.handle(req, &window))
                     .unwrap_or_else(|e| {
                         json!({"type":"error","history":from_history,"message":if e.kind()==io::ErrorKind::AlreadyExists{
-                        "檔案已存在。請選擇新名稱，原有檔案未被改動。".to_owned()
+                        crate::locale::label("檔案已存在。請選擇新名稱，原有檔案未被改動。","File already exists. Choose a new name. The original file is unchanged.").to_owned()
                     }else{e.to_string()}})
                         .to_string()
                     });

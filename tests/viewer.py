@@ -13,7 +13,7 @@ registry=sum(e.get("category")=="registry" for e in rows)
 assert total==len(rows)-2 and total>100 and registry>8
 with sync_playwright() as pw:
     browser=pw.chromium.launch(channel="chrome",headless=True)
-    page=browser.new_page(viewport={"width":1280,"height":820},offline=True)
+    page=browser.new_page(locale="zh-HK",viewport={"width":1280,"height":820},offline=True)
     errors=[]
     page.on("pageerror",lambda e: errors.append(str(e)))
     page.goto(Path("Timeline.html").resolve().as_uri())

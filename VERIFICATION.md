@@ -1,4 +1,20 @@
-# SentinelTrace v1.1.0 介面驗證
+# SentinelTrace v1.1.1 · English / 繁中
+
+2026-12-31 HKT · Windows x64 · Rust MSVC release build · WebView2
+
+| Executable / 程式 | Bytes | SHA-256 |
+| --- | ---: | --- |
+| sentineltrace-desktop.exe | 14,328,832 | 2D1EFFC5DEC996F4603B2AD57F8EA3BD09CC4DBE72BA1BF8FF57F30DB5835A65 |
+| sentineltrace.exe | 12,360,704 | 1005BF095D6C28A757ABCF19A8E186AF60399496B30FC2E81442A97468D55153 |
+
+- **Build** · 97 tests passed, 0 failed. One Windows network ETW test remained ignored. No elevated capture was run.
+- **Languages** · Checked 1,114 distinct static UI labels, both CLI help variants and the ten main desktop views. Switched languages in ST-007 at event 63, compared all original event records and verified the six references and return navigation.
+- **Desktop** · Tested the bundled example, evidence export, replay, filters, keyboard controls, accessibility names, forced colors and 28 grid alignment comparisons. The bilingual desktop checks used 1376 × 878 and 917 × 585 WebView2 viewports.
+- **Offline** · Checked both report languages, PDF rendering and the standalone timeline viewer, including browser widths of 360, 390 and 1280 pixels. No physical phone test.
+
+本次使用隔離的桌面設定及示例資料。已核對雙語切換、原始記錄、證據匯出、重播、離線報告和表格對齊。未進行需要提升權限的即時擷取，亦未逐一測試所有外部整合或系統錯誤。兩個 Windows 執行檔均未簽署。部分未改動的功能截圖沿用舊版。
+
+## v1.1.0 歷史驗證
 
 2026-12-30 香港時間。Windows x64 本機 Release，使用隔離 WebView2 設定及內置示例。兩個 EXE 均未簽署。
 

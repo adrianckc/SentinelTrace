@@ -68,6 +68,10 @@ def verify(pkg, out):
         folder(pkg,root)
         with desktop(root/GUI,"--db",root/"unused.sqlite3") as (p,proc):
             ready(p,"timeline")
+            if p.input_value("#language") != "zh-HK":
+                p.select_option("#language","zh-HK")
+                p.wait_for_selector('html[lang="zh-HK"]')
+                ready(p,"timeline")
             choose(p,"overview")
             assert p.inner_text("#state")=="實測示例" and p.evaluate("session.rows.length")==64
             for w,h,name in [(1376,878,"overview1376"),(1280,650,"D00"),(900,600,"D10")]:
@@ -121,6 +125,10 @@ def verify(pkg, out):
             assert p.evaluate("selected.seq")==63
         with desktop(root/GUI,"--open",Path("Example.pcapng").resolve()) as (p,proc):
             ready(p,"packet")
+            if p.input_value("#language") != "zh-HK":
+                p.select_option("#language","zh-HK")
+                p.wait_for_selector('html[lang="zh-HK"]')
+                ready(p,"packet")
             p.wait_for_selector(".hexRow")
             assert p.evaluate("session.rows.length===39 && session.rows.every(r=>['192.0.2.10','198.51.100.53'].includes(r.src.ip))")
             p.locator(".layer[data-key=ip] summary").click()

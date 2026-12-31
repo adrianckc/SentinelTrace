@@ -107,9 +107,15 @@ impl App {
     }
     pub(super) fn require_available(&self) -> io::Result<()> {
         match self.archive_state()? {
-            "locked" => Err(invalid("請在「整合設定 → 資料保護」解鎖歷史庫。")),
+            "locked" => Err(invalid(crate::locale::label(
+                "請在「整合設定 → 資料保護」解鎖歷史庫。",
+                "Unlock the archive in Integrations → Data Protection.",
+            ))),
             "empty" if vault::protected_path(&self.library.path) || self.library.key.is_some() => {
-                Err(invalid("請先建立或重新開啟加密歷史庫。"))
+                Err(invalid(crate::locale::label(
+                    "請先建立或重新開啟加密歷史庫。",
+                    "Create or reopen an encrypted archive first.",
+                )))
             }
             _ => Ok(()),
         }
@@ -140,9 +146,12 @@ impl App {
             let Some(work) = self.safety.job.take() else {
                 return Ok(self.protection_status());
             };
-            let result = work
-                .join()
-                .map_err(|_| invalid("資料保護工作意外中止。"))??;
+            let result = work.join().map_err(|_| {
+                invalid(crate::locale::label(
+                    "資料保護工作意外中止。",
+                    "Data protection task aborted unexpectedly.",
+                ))
+            })??;
             return Ok(match result {
                 Outcome::Open { path, key, receipt } => {
                     self.library.path = path;
@@ -174,7 +183,11 @@ impl App {
         match action {
             Action::CheckPortable => {
                 if self.portable.is_none() {
-                    return Err(invalid("請以便攜模式開啟程式。").into());
+                    return Err(invalid(crate::locale::label(
+                        "請以便攜模式開啟程式。",
+                        "Open the app in portable mode.",
+                    ))
+                    .into());
                 }
                 Ok(self.receipt("portable", sentineltrace::portable::check()?))
             }
@@ -182,13 +195,18 @@ impl App {
                 sessions,
                 intelligence,
             } => {
-                let key = self
-                    .library
-                    .key
-                    .clone()
-                    .ok_or_else(|| invalid("請先建立或解鎖加密庫。"))?;
+                let key = self.library.key.clone().ok_or_else(|| {
+                    invalid(crate::locale::label(
+                        "請先建立或解鎖加密庫。",
+                        "Create or unlock an encrypted archive first.",
+                    ))
+                })?;
                 if self.safety.share.as_ref().and_then(Share::status).is_some() {
-                    return Err(invalid("請先停止目前的分享。").into());
+                    return Err(invalid(crate::locale::label(
+                        "請先停止目前的分享。",
+                        "Stop the current sharing first.",
+                    ))
+                    .into());
                 }
                 self.safety.revoke();
                 let pack = intelligence
@@ -203,7 +221,11 @@ impl App {
             Action::Create { password } => {
                 let key = Arc::new(Passphrase::new(password)?);
                 if self.archive_state()? != "empty" {
-                    return Err(invalid("目的地已有檔案。").into());
+                    return Err(invalid(crate::locale::label(
+                        "目的地已有檔案。",
+                        "A file already exists at the destination.",
+                    ))
+                    .into());
                 }
                 if let Some(dir) = path.parent() {
                     std::fs::create_dir_all(dir)?;
@@ -216,10 +238,17 @@ impl App {
             Action::Recover { password } => {
                 let key = Arc::new(Passphrase::new(password)?);
                 if self.archive_state()? != "empty" {
-                    return Err(invalid("目的地已有檔案，請使用空白資料夾。").into());
+                    return Err(invalid(crate::locale::label(
+                        "目的地已有檔案，請使用空白資料夾。",
+                        "A file already exists at the destination; use an empty folder.",
+                    ))
+                    .into());
                 }
                 let Some(source) = dialog()
-                    .set_title("還原加密歷史庫")
+                    .set_title(crate::locale::label(
+                        "還原加密歷史庫",
+                        "Restore Encrypted Archive",
+                    ))
                     .add_filter("SQLCipher", &["sqlite3"])
                     .pick_file()
                 else {
@@ -237,7 +266,11 @@ impl App {
             Action::Migrate { password } => {
                 let key = Arc::new(Passphrase::new(password)?);
                 if self.archive_state()? != "plain" {
-                    return Err(invalid("請選擇現有未加密的 SentinelTrace 歷史庫。").into());
+                    return Err(invalid(crate::locale::label(
+                        "請選擇現有未加密的 SentinelTrace 歷史庫。",
+                        "Select an existing unencrypted SentinelTrace archive.",
+                    ))
+                    .into());
                 }
                 let dest = vault::encrypted_sibling(&path);
                 Ok(self.safety.start(move || {
@@ -260,7 +293,11 @@ impl App {
             }
             Action::Lock => {
                 if self.library.key.is_none() {
-                    return Err(invalid("歷史庫未解鎖。").into());
+                    return Err(invalid(crate::locale::label(
+                        "歷史庫未解鎖。",
+                        "Archive is locked.",
+                    ))
+                    .into());
                 }
                 self.handle(Request::Clear, window)?;
                 self.safety.revoke();
@@ -269,13 +306,17 @@ impl App {
                 Ok(self.receipt("locked", Value::Null))
             }
             Action::Snapshot => {
-                let key = self
-                    .library
-                    .key
-                    .clone()
-                    .ok_or_else(|| invalid("請先解鎖歷史庫。"))?;
+                let key = self.library.key.clone().ok_or_else(|| {
+                    invalid(crate::locale::label(
+                        "請先解鎖歷史庫。",
+                        "Unlock the archive first.",
+                    ))
+                })?;
                 let Some(dest) = dialog()
-                    .set_title("儲存加密歷史庫副本")
+                    .set_title(crate::locale::label(
+                        "儲存加密歷史庫副本",
+                        "Save Encrypted Archive Copy",
+                    ))
                     .set_file_name("History-backup.secure.sqlite3")
                     .add_filter("SQLCipher", &["sqlite3"])
                     .save_file()
@@ -305,7 +346,10 @@ impl App {
                 let key = Passphrase::new(password)?;
                 preferences.validate()?;
                 let Some(dest) = dialog()
-                    .set_title("儲存加密設定備份")
+                    .set_title(crate::locale::label(
+                        "儲存加密設定備份",
+                        "Save Encrypted Settings Backup",
+                    ))
                     .set_file_name("SentinelTrace.stsettings")
                     .add_filter("SentinelTrace", &["stsettings"])
                     .save_file()
@@ -337,7 +381,10 @@ impl App {
             Action::Review { password } => {
                 let key = Passphrase::new(password)?;
                 let Some(source) = dialog()
-                    .set_title("檢查加密設定備份")
+                    .set_title(crate::locale::label(
+                        "檢查加密設定備份",
+                        "Check Encrypted Settings Backup",
+                    ))
                     .add_filter("SentinelTrace", &["stsettings"])
                     .pick_file()
                 else {
@@ -350,16 +397,20 @@ impl App {
                 })?)
             }
             Action::Apply { detection } => {
-                let backup = self
-                    .safety
-                    .preview
-                    .take()
-                    .ok_or_else(|| invalid("請先預覽要還原的設定。"))?;
+                let backup = self.safety.preview.take().ok_or_else(|| {
+                    invalid(crate::locale::label(
+                        "請先預覽要還原的設定。",
+                        "Preview the settings to restore first.",
+                    ))
+                })?;
                 self.safety.settings.save(backup.preferences, true)?;
                 if detection {
                     self.safety.revoke();
                     if let Some(policy) = backup.policy
-                        && let Err(error) = self.apply_policy(Some(("備份例外".into(), policy)))
+                        && let Err(error) = self.apply_policy(Some((
+                            crate::locale::label("備份例外", "Backup Exceptions").into(),
+                            policy,
+                        )))
                     {
                         self.safety.settings.undo()?;
                         return Err(error.into());

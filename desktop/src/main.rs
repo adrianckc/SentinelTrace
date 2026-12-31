@@ -14,6 +14,8 @@ mod library;
 mod observer;
 #[cfg(windows)]
 use sentineltrace::{source, store};
+#[cfg(windows)]
+mod locale;
 #[cfg(all(windows, test))]
 mod tests;
 #[cfg(windows)]
@@ -40,6 +42,7 @@ fn main() -> std::process::ExitCode {
         }
         return ExitCode::FAILURE;
     }
+    locale::select("");
     if let Err(e) = window::run(args) {
         rfd::MessageDialog::new()
             .set_title("SentinelTrace Desktop")

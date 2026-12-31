@@ -1,4 +1,18 @@
-# SentinelTrace Desktop v1.1.0
+# SentinelTrace Desktop v1.1.1
+
+## Language / 介面語言
+
+Extract the entire unsigned ZIP into a new, writable Windows x64 folder. Run `sentineltrace-desktop.exe` as a standard user with WebView2 installed. The first launch uses the Windows display language, with Traditional Chinese for Hong Kong, Macao or Taiwan and English otherwise. Change it with **EN / 繁中** in the toolbar. The desktop remembers your selection. The adjacent button toggles the dark theme.
+
+Open **Alert Center → ST-007 → View all 6 evidence items**. Switch languages while viewing event 63 to see the same demo selection. The switch reloads the interface. Finish any current work and save captures first. Temporary filters, marks and form edits may reset. Paths, captured data, raw JSON, user notes and system messages stay in their original language. Timestamps use HKT.
+
+桌面版首次啟動時會按 Windows 顯示語言選擇介面。可在工具列選擇 **EN / 繁中**，旁邊的按鈕可切換深色模式。切換語言會重新載入介面，請先完成手上的工作並儲存記錄。示例可保留選取的告警和證據，暫時篩選、標記和表單輸入則可能重設。原始記錄、檔案路徑及使用者備註維持原文。
+
+- **Offline viewer** · Open `Timeline.html` in a browser and use its own language selector.
+- **Reports** · Desktop HTML reports follow the selected language. For CLI HTML reports, pass `--language en` or `--language zh-HK`.
+- **CLI help** · Run `sentineltrace.exe --help` or `sentineltrace.exe --help-zh-HK`. Add `--db` before the help flag for archive commands.
+
+## Windows 桌面版
 
 Windows x64 本機監察及調查工具。桌面視窗由 Rust、Tao 及 Wry 建立，介面檔案內嵌在 EXE，使用已安裝的 [Microsoft Edge WebView2 Runtime](https://learn.microsoft.com/en-us/microsoft-edge/webview2/concepts/distribution)。開啟應用程式毋須啟動本機 Web Server。沒有帳戶或常駐服務。Webhook 及本機 MCP 均需明確設定。
 

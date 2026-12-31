@@ -43,7 +43,7 @@ const HELP: &str = "SentinelTrace local history     sentineltrace --db FILE COMM
                  [--offset N] [--limit N]
   export ID      --out FILE   New PCAPNG or re-evaluated JSONL
   hunt           --sessions 1,2,... --intel PACK.json|IOC.csv|RULE.yml
-  report         --sessions 1,2,... --out FILE.html|FILE.json [--title TEXT] [--notes TEXT] [--intel FILE]
+  report         --sessions 1,2,... --out FILE.html|FILE.json [--title TEXT] [--notes TEXT] [--language en|zh-HK] [--intel FILE]
   verify         Check database integrity, references and recording digests
 
 Use --host only for recordings from the same host and boot with aligned clocks.
@@ -123,7 +123,14 @@ fn run(mut args: Vec<String>) -> Result<Value> {
             "--value",
         ],
         "related" => &["--sessions", "--kind", "--limit", "--offset"],
-        "report" => &["--sessions", "--out", "--title", "--notes", "--intel"],
+        "report" => &[
+            "--sessions",
+            "--out",
+            "--title",
+            "--notes",
+            "--language",
+            "--intel",
+        ],
         "export" => &["--out"],
         "verify" | "init" => &[],
         "encrypt" | "snapshot" => &["--out"],
@@ -345,6 +352,7 @@ fn run(mut args: Vec<String>) -> Result<Value> {
             let path = Path::new(required("--out")?);
             db.export_with_intel(
                 &Report {
+                    language: text("--language"),
                     sessions: ids(required("--sessions")?)?,
                     title: text("--title"),
                     notes: text("--notes"),
@@ -364,6 +372,10 @@ fn run(mut args: Vec<String>) -> Result<Value> {
 
 pub fn command(args: impl Iterator<Item = String>) -> io::Result<()> {
     let args: Vec<String> = args.collect();
+    if args == ["--help-zh-HK"] {
+        print!("{}", include_str!("history/help.zh-HK.txt"));
+        return Ok(());
+    }
     if args == ["--help"] || args == ["-h"] {
         println!("{HELP}");
         return Ok(());
