@@ -163,7 +163,10 @@ pub fn run(args: Vec<OsString>) -> Result<(), Box<dyn std::error::Error>> {
     let mut app = init(args)?;
     let event_loop = EventLoopBuilder::<String>::with_user_event().build();
     let window = WindowBuilder::new()
-        .with_title(concat!("SentinelTrace Desktop · ",env!("CARGO_PKG_VERSION")))
+        .with_title(concat!(
+            "SentinelTrace Desktop · ",
+            env!("CARGO_PKG_VERSION")
+        ))
         .with_window_icon(icon())
         .with_inner_size(LogicalSize::new(1376., 878.))
         .with_min_inner_size(LogicalSize::new(900., 600.))
