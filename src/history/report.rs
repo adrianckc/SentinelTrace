@@ -690,12 +690,10 @@ fn html(d: &Value, en: bool) -> String {
             } else {
                 "無核心丟包統計"
             }
+        } else if en {
+            "No loss flagged"
         } else {
-            if en {
-                "No loss flagged"
-            } else {
-                "未標示遺失"
-            }
+            "未標示遺失"
         };
         let coverage = coverage(en, s);
         out.push_str(&localized!(en,"<article><b>S{}　{}</b>　·　{} / {}　·　{health}<p>{coverage}</p><p>{} 項事件　{} 項待覆核　最高 {} 分　{} 項配對　{} 項有歧義</p><code>SHA-256　{}</code><details><summary>來源統計</summary><pre>{}</pre></details></article>","<article><b>S{} {}</b> · {} / {} · {health}<p>{coverage}</p><p>{} events · {} pending · peak score {} · {} matched · {} ambiguous</p><code>SHA-256 {}</code><details><summary>Source statistics</summary><pre>{}</pre></details></article>",
@@ -706,7 +704,7 @@ fn html(d: &Value, en: bool) -> String {
         let stats = &hunt["stats"];
         out.push_str(&localized!(en,"{back}<h2 id=\"intel\" tabindex=\"-1\">本機威脅情報</h2><code>情報包 SHA-256　{}</code><p>IOC 命中 {} 次　·　Sigma 命中 {} 次　·　資料不足 {} 次　·　未解碼封包 {} 個　·　來源受限 {}</p><p>以報告分析時啟用的情報重新比對，命中需人工覆核。每組最多列出首 6 項證據。不同規則可以命中同一項事件。</p>","{back}<h2 id=\"intel\" tabindex=\"-1\">Local intelligence</h2><code>Pack SHA-256 {}</code><p>IOC hits {} · Sigma hits {} · Insufficient data {} · Undecoded packets {}  · Limited sources {}</p><p>Rechecked with the active pack. Review each hit. Each group shows up to 6 evidence items. Different rules may match the same event.</p>",
             val(hunt,"pack_sha256"),val(stats,"ioc_hits"),val(stats,"sigma_hits"),val(stats,"unknown_evaluations"),val(stats,"undecoded_packets"),
-            if stats["source_limited"]==true{if en {"Yes"} else {"是"}}else{if en {"Unspecified"} else {"未標示"}}));
+            if stats["source_limited"]==true{if en {"Yes"} else {"是"}}else if en {"Unspecified"} else {"未標示"}));
         let rules = array(hunt, "rule_coverage");
         if !rules.is_empty() {
             out.push_str(if en {
@@ -838,8 +836,10 @@ fn html(d: &Value, en: bool) -> String {
     for a in array(d, "findings") {
         let state = if a["disposition"] == "active" {
             if en { "Pending review" } else { "待覆核" }
+        } else if en {
+            "Suppressed"
         } else {
-            if en { "Suppressed" } else { "已抑制" }
+            "已抑制"
         };
         out.push_str(&localized!(en,"<article><b>{}　{}　{} 分　{state}</b><p>S{} #{}　{}　·　{} PID {}　·　{}</p><p>{}</p>","<article><b>{} {} {} points {state}</b><p>S{} #{} {} · {} PID {} · {}</p><p>{}</p>",
             val(a,"rule"),localized_rule(a,"title",en),val(a,"score"),val(a,"sid"),val(a,"trigger_sequence"),val(a,"hkt"),val(a,"image"),val(a,"pid"),val(a,"technique_id"),val(a,"target")));
@@ -882,8 +882,10 @@ fn html(d: &Value, en: bool) -> String {
             } else {
                 "告警及情報證據"
             }
+        } else if en {
+            "Alert evidence"
         } else {
-            if en { "Alert evidence" } else { "告警證據" }
+            "告警證據"
         },
         &json!(array(d, "evidence").len()),
         array(d, "evidence"),
