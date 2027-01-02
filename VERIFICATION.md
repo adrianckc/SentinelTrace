@@ -1,6 +1,6 @@
 # SentinelTrace 1.1.2 Security Patch · Windows x64
 
-Unsigned local candidate. Verify the entire ZIP against the separately supplied SHA256SUMS-v1.1.2-portable.txt before extraction. Use a fresh folder. Keep your existing installation, Data and recovery keys separate. Return to the original folder for rollback. No automatic migration is required. Older demo screenshots and footage show prior builds.
+Unsigned Windows portable security patch. Download only from the official [v1.1.2 release page](https://github.com/adrianckc/SentinelTrace/releases/tag/v1.1.2). Verify the entire ZIP against the separately supplied SHA256SUMS-v1.1.2-portable.txt before extraction. Use a fresh folder. Keep your existing installation, Data and recovery keys separate. Return to the original folder for rollback. No automatic migration is required. Older demo screenshots and footage show prior builds.
 
 ## Dependency scope
 
@@ -10,9 +10,15 @@ Unsigned local candidate. Verify the entire ZIP against the separately supplied 
 
 ## 驗證與回退
 
-本機候選版未簽署，請保留 Windows 安全防護。先用 Get-FileHash 核對隨附清單，再完整解壓至新資料夾。保留舊目錄、Data 及復原金鑰。回退時關閉本版，再開原有程式。示例截圖及影片沿用舊版。修補不會更改資料庫格式或自動遷移資料。
+本版便攜修補程式未簽署，請保留 Windows 安全防護。只從官方 [v1.1.2 發佈頁](https://github.com/adrianckc/SentinelTrace/releases/tag/v1.1.2) 下載。先用 Get-FileHash 核對隨附清單，再完整解壓至新資料夾。保留舊目錄、Data 及復原金鑰。回退時關閉本版，再開原有程式。示例截圖及影片沿用舊版。修補不會更改資料庫格式或自動遷移資料。
 
-2027-01-01 HKT. OSV-Scanner 2.8.1 and Cargo Audit 0.23.0 checked the locked dependencies offline after database refresh. No matches or unsound warnings in this snapshot. This does not cover every native dependency or certify a binary. The earlier published ZIP remains unchanged.
+2027-01-01 HKT. OSV-Scanner 2.8.1 and Cargo Audit 0.23.0 checked the locked dependencies offline after database refresh. No matches or unsound warnings in this snapshot. This does not cover every native dependency or certify a binary. The previously published v1.1.1 ZIP remains unchanged.
+
+## Independent maintenance CI · 獨立維護驗收
+
+The [v1.1.2 candidate CI](https://github.com/adrianckc/SentinelTrace/actions/runs/53292886776) at commit `15ef28aad3b80f09e31a911f86e08fda0a15d3bd` recorded 97 Windows tests passed, one privileged ETW test ignored, and 71 Linux CLI tests passed; strict Clippy and Windows formatting checks passed. Both unsigned x64 executables were built and independently verified after downloading the 46-entry artifact. The current release documentation is separate from that candidate receipt. The release-specific SHA-256 checksum and source receipt identify the exact distribution build. Do not interpret an ignored or historically tested capability as a new production, elevated capture, or signing certification.
+
+候選版雙平台 CI 共通過 Windows 97 項、Linux CLI 71 項；一項需提升權限的 Windows ETW 測試未執行。候選便攜包 46 個內容項目及兩執行檔已下載核對；正式包須另核其發佈專用 SHA-256 校驗及來源收據。沒有聲稱生產環境驗收、即時提升權限擷取或已簽署。
 
 ---
 

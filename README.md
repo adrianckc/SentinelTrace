@@ -4,7 +4,7 @@ SentinelTrace is a Windows investigation tool built with Rust. Follow an alert t
 
 SentinelTrace 是用 Rust 編寫的 Windows 調查工具。從一項告警出發，在同一條時間線追查程序、檔案、登錄檔、DNS 和網絡活動。
 
-**v1.1.2 Security Patch · Windows x64 · unsigned local candidate / 未簽署本機候選版** · [Quick start](#quick-start) · [快速入門](#快速入門)
+**v1.1.2 Security Patch · Windows x64 · unsigned portable release / 未簽署便攜修補版** · [Quick start](#quick-start) · [快速入門](#快速入門)
 
 Select **EN** or **繁中** in the toolbar. SentinelTrace remembers your choice. 在工具列切換英文或香港繁體中文，重新開啟時會保留選擇。
 
@@ -33,7 +33,7 @@ Star the repository to revisit this exercise. 想日後再練習，可按 Star �
 
 ## Windows download
 
-[Security patch notes · 修補說明](VERIFICATION.md) · [Windows Cargo SBOM](Notices/windows.cdx.json)
+[v1.1.2 Windows x64 ZIP · 便攜版](https://github.com/adrianckc/SentinelTrace/releases/download/v1.1.2/SentinelTrace-v1.1.2-portable-win-x64.zip) · [SHA-256 checksums · 校驗清單](https://github.com/adrianckc/SentinelTrace/releases/download/v1.1.2/SHA256SUMS-v1.1.2-portable.txt) · [Security patch notes · 修補說明](VERIFICATION.md) · [Windows Cargo SBOM](Notices/windows.cdx.json)
 
 Unsigned binaries · Requires [WebView2][webview] · Starts with synthetic data, no live capture.<br>
 執行檔未經數碼簽署，需要 WebView2。啟動時只顯示合成示例，不會開始擷取。
@@ -46,7 +46,7 @@ Unsigned binaries · Requires [WebView2][webview] · Starts with synthetic data,
 
 ## Quick start
 
-1. **Use the supplied v1.1.2 Windows x64 ZIP** and compare its SHA-256 with the checksum supplied with that build. The executables are unsigned. The desktop app needs [Microsoft Edge WebView2 Runtime][webview].
+1. **Download the v1.1.2 Windows x64 ZIP above** and compare its SHA-256 with the checksum supplied with that build. The executables are unsigned. The desktop app needs [Microsoft Edge WebView2 Runtime][webview].
 2. **Extract the entire ZIP** into a new writable folder. Keep any previous installation and its Data folder separate. Keep both executables and `SentinelTrace.portable` together. Launch `sentineltrace-desktop.exe` as a standard user. It opens a demo without starting a capture.
 3. **Investigate an alert.** Select **EN** and open **Alert Center**. Select **ST-007**, then click **View all 6 evidence items**. Compare the parent’s file write with the child’s read and TCP connection. Click **Back to Alert Center** to return to the alert.
 4. **Inspect a packet.** Use **Open** to load `Example.pcapng`. Filter with `udp && dns`, expand the DNS layer and compare the highlighted bytes. This is a separate synthetic capture.
@@ -55,7 +55,7 @@ For an authorized live check, choose **Start capture → Processes and Network**
 
 ## 快速入門
 
-1. **使用隨附的 v1.1.2 Windows x64 便攜版**，對照隨附的 SHA-256 校驗清單。兩個執行檔均未經數碼簽署。桌面版需要 [WebView2 Runtime][webview]。
+1. **下載上方 v1.1.2 Windows x64 便攜版**，對照隨附的 SHA-256 校驗清單。兩個執行檔均未經數碼簽署。桌面版需要 [WebView2 Runtime][webview]。
 2. **完整解壓**到新的本機資料夾，原有安裝及 Data 目錄請保留在原處。保留兩個執行檔和 `SentinelTrace.portable`，以一般權限開啟 `sentineltrace-desktop.exe`。首次啟動只會顯示示例。
 3. **追查告警**　在「告警中心」選取 **ST-007**，按「查看全部 6 項證據」。先看父程序寫入檔案，再追查子程序讀取檔案及建立 TCP 連線的次序。
 4. **分析封包**　按「開啟」載入另一份合成示例 `Example.pcapng`，輸入 `udp && dns`，展開 DNS 層，對照右方標示的位元組。
