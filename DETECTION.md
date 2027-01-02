@@ -1,4 +1,4 @@
-# SentinelTrace v1.1.1 偵測及覆核指南
+# SentinelTrace v1.1.2 偵測及覆核指南
 
 本頁說明七條事件關聯規則。檔案評分、YARA 和行為異常另見 [程序信譽及基線指南](REPUTATION.md)。事件例外不會停用檔案分析。
 

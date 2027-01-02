@@ -2126,7 +2126,7 @@ checksum = "8a7852d02fc848982e0c167ef163aaff9cd91dc640ba85e263cb1ce46fae51cd"
 
 [[package]]
 name = "sentineltrace"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "base64 0.22.1",
  "boreal",
@@ -2149,7 +2149,7 @@ dependencies = [
 
 [[package]]
 name = "sentineltrace-desktop"
-version = "1.1.1"
+version = "1.1.2"
 dependencies = [
  "rfd",
  "sentineltrace",

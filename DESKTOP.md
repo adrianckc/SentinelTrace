@@ -1,4 +1,4 @@
-# SentinelTrace Desktop v1.1.1
+# SentinelTrace Desktop v1.1.2
 
 ## Language / 介面語言
 

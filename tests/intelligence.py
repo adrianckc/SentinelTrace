@@ -72,8 +72,17 @@ def demo(exe, root):
 
 
 class Tags(HTMLParser):
+    def __init__(self):
+        super().__init__()
+        self.anchors = []
+
     def handle_starttag(self,tag,attrs):
-        assert tag not in ("img","script","iframe","a","link","object","embed")
+        assert tag not in ("img","script","iframe","link","object","embed","base")
+        assert not any(k.startswith("on") or k in ("src","srcdoc") for k, _ in attrs)
+        if tag == "a":
+            self.anchors.append(attrs)
+        else:
+            assert not any(k == "href" for k, _ in attrs)
 
 
 def store(exe, root, previous=None):
@@ -113,7 +122,14 @@ def store(exe, root, previous=None):
             for g in hunt["groups"]:
                 assert all((v["sid"],v["seq"]) in evidence for v in g["samples"])
         else:
-            Tags().feed(body)
+            # Only the fixed contents navigation is allowed, with no extra attributes.
+            tags = Tags()
+            tags.feed(body)
+            tags.close()
+            sections = "sources intel groups alerts evidence related pairs timeline".split()
+            expected = [[("href", "#" + name)] for name in sections]
+            expected += [[("class", "back"), ("href", "#contents")]] * len(sections)
+            assert tags.anchors == expected
             assert "&lt;script&gt;" in body and "&lt;img src=x&gt;" in body and "S1 #62" in body
     plain = root / "old.json"
     run("report", "--sessions","1","--out",plain)

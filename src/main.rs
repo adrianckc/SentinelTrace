@@ -13,7 +13,7 @@ use std::{
     time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
-const HELP: &str = "SentinelTrace 1.1.1 | Windows activity monitor
+const HELP: &str = "SentinelTrace 1.1.2 | Windows activity monitor
 
 Usage: sentineltrace [OPTIONS]
   --mcp --demo       Local, read-only MCP server over stdio (sample data)

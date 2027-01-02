@@ -104,7 +104,7 @@ def verify(folder):
     print("without exceptions", stats, flush=True)
     assert rows[0]["scope"] == "subtree" and rows[-1]["late"] == 0
     assert sum(r["event"] == "detection_stats" for r in rows) == 1
-    assert stats["ruleset"] == "1.1.1"
+    assert stats["ruleset"] == "1.1.2"
     alerts = replay.check_evidence(rows)
     events = {r["sequence"]: r for r in rows if "sequence" in r}
     print("categories", dict(Counter(r["category"] for r in events.values())), flush=True)

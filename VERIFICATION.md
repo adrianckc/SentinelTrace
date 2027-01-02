@@ -1,4 +1,24 @@
-# SentinelTrace v1.1.1 · English / 繁中
+# SentinelTrace 1.1.2 Security Patch · Windows x64
+
+Unsigned local candidate. Verify the entire ZIP against the separately supplied SHA256SUMS-v1.1.2-portable.txt before extraction. Use a fresh folder. Keep your existing installation, Data and recovery keys separate. Return to the original folder for rollback. No automatic migration is required. Older demo screenshots and footage show prior builds.
+
+## Dependency scope
+
+- time 0.3.45 → 0.3.47 via cookie and Wry in the Windows dependency graph. See [RUSTSEC-2026-0009](https://rustsec.org/advisories/RUSTSEC-2026-0009.html). The affected RFC 2822 parsing path has not been demonstrated reachable from this application.
+- field-offset 0.3.1 → 0.3.8 and memoffset 0.5.6 → 0.9.1 in the GTK resolution. See [RUSTSEC-2023-0045](https://rustsec.org/advisories/RUSTSEC-2023-0045.html). These crates are absent from the Windows and Linux CLI target trees.
+- The [CycloneDX inventory](Notices/windows.cdx.json) covers Cargo components for Windows, including build dependencies. See [third-party notices](Notices/ThirdParty.txt) for native libraries. The machine's WebView2 runtime is separate.
+
+## 驗證與回退
+
+本機候選版未簽署，請保留 Windows 安全防護。先用 Get-FileHash 核對隨附清單，再完整解壓至新資料夾。保留舊目錄、Data 及復原金鑰。回退時關閉本版，再開原有程式。示例截圖及影片沿用舊版。修補不會更改資料庫格式或自動遷移資料。
+
+2027-01-01 HKT. OSV-Scanner 2.8.1 and Cargo Audit 0.23.0 checked the locked dependencies offline after database refresh. No matches or unsound warnings in this snapshot. This does not cover every native dependency or certify a binary. The earlier published ZIP remains unchanged.
+
+---
+
+## Archived checks for previous versions only · 以下舊版記錄及雜湊值不適用於本版
+
+## SentinelTrace v1.1.1 · English / 繁中
 
 2026-12-31 HKT · Windows x64 · Rust MSVC release build · WebView2
 

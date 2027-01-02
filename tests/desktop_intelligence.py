@@ -34,6 +34,10 @@ def author(exe,root,output):
     db=root/"no.sqlite3"
     with desktop(exe,"--db",db) as (p,proc):
         ready(p,"timeline")
+        if p.input_value("#language") != "zh-HK":
+            p.select_option("#language","zh-HK")
+            p.wait_for_selector('html[lang="zh-HK"]')
+            ready(p,"timeline")
         choose(p,"intelligence")
         assert p.is_visible("#intelExample") and not p.is_visible("#intelBadge")
         p.click("#intelExample")

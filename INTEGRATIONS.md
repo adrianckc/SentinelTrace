@@ -1,4 +1,4 @@
-# SentinelTrace v1.1.1 便攜版、MCP 及 Webhook
+# SentinelTrace v1.1.2 便攜版、MCP 及 Webhook
 
 **解壓縮整個 Windows x64 ZIP，在可寫入的本機資料夾開啟 `sentineltrace-desktop.exe`。** 左側「整合設定」可產生客戶端設定、預覽通知及核對實際資料位置。預設顯示示例，沒有啟動監察、開放連接埠、登記 AI 客戶端或發送通知。
 
@@ -133,7 +133,7 @@ try {
 
 ## 重現測試
 
-從原始碼根目錄執行。`.\Build-Portable.ps1 -Offline -Test` 會先編譯和測試，再按明確檔案清單在 Cargo 的目標目錄產生 `SentinelTrace-v1.1.1-portable-win-x64.zip`。它會逐檔比對 SHA-256，拒絕覆寫已有 ZIP。重建的 EXE 可能有不同的連結時間和識別值，請自行計算新雜湊。測試用 Python 3.11+、`mcp`、`jsonschema`、`cryptography` 及 Playwright。ETW 和簽署實測只針對自建測試程序。HTTP 接收器只綁定本機環回，測試使用臨時網址及密鑰，不會傳送到你設定的接收端。
+從原始碼根目錄執行。`.\Build-Portable.ps1 -Offline -Test` 會先編譯和測試，再按明確檔案清單在 Cargo 的目標目錄產生 `SentinelTrace-v1.1.2-portable-win-x64.zip`。它會逐檔比對 SHA-256，拒絕覆寫已有 ZIP。重建的 EXE 可能有不同的連結時間和識別值，請自行計算新雜湊。測試用 Python 3.11+、`mcp`、`jsonschema`、`cryptography` 及 Playwright。ETW 和簽署實測只針對自建測試程序。HTTP 接收器只綁定本機環回，測試使用臨時網址及密鑰，不會傳送到你設定的接收端。
 
 ```powershell
 .\Build-Release.ps1 -Offline -Test

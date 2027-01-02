@@ -14,6 +14,12 @@ try {
     }
     $label = "SentinelTrace-v$($Matches[1])-portable-win-x64"
     $zip = Join-Path $root ($label + '.zip')
+    # The example indicator is tied to exact bytes, including line endings.
+    $intel = Get-Content -LiteralPath 'Example-intel.json' -Raw -Encoding UTF8 | ConvertFrom-Json
+    $marker = @($intel.indicators | Where-Object { $_.id -eq 'LAB-HASH' -and $_.kind -eq 'sha256' })
+    if ($marker.Count -ne 1 -or $marker[0].value -ne (Get-FileHash -LiteralPath 'Example-marker.txt' -Algorithm SHA256).Hash) {
+        throw 'Example-marker.txt must match LAB-HASH before packaging'
+    }
     $files = @(
         'sentineltrace.exe', 'sentineltrace-desktop.exe', 'SentinelTrace.portable',
         'README.md', 'PROTECTION.md', 'INTEGRATIONS.md', 'Webhook.schema.json', 'DESKTOP.md',
@@ -21,7 +27,7 @@ try {
         'Example-intel.json', 'Example-ioc.csv', 'Example-marker.txt', 'Example-report.html',
         'Example-sigma.yml', 'Example.ndjson', 'Example.network.ndjson', 'Example.pcapng',
         'Example.yar', 'Timeline.html', 'exceptions.example.json',
-        'Notices/Rust-library.html', 'Notices/ThirdParty.txt',
+        'Notices/windows.cdx.json', 'Notices/Rust-library.html', 'Notices/ThirdParty.txt',
         'Notices/WebView2-LICENSE.txt', 'Notices/WebView2-NOTICE.txt',
         'Preview/Dashboard-en.png', 'Preview/Events-en.png', 'Preview/Demo-en.png',
         'Preview/Dashboard.png', 'Preview/Events.png', 'Preview/Evidence.png',

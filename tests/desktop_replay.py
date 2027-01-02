@@ -22,8 +22,8 @@ def verify(exe, timeline, packets):
     # preserve every other field and agree with the current CLI in full.
     analyzed=replay.read(replay.run(cli,"--analyze",path,"--json"))
     assert raw[-2]["event"]=="detection_stats"
-    assert raw[-2]["ruleset"] in ("0.5.0","0.6.0","0.7.0","0.8.0","0.9.0","1.0.0","1.1.0","1.1.1") and analyzed[-2]["ruleset"]=="1.1.1"
-    assert raw[:-2]+[dict(raw[-2],ruleset="1.1.1"),raw[-1]]==analyzed
+    assert raw[-2]["ruleset"] in ("0.5.0","0.6.0","0.7.0","0.8.0","0.9.0","1.0.0","1.1.0","1.1.1","1.1.2") and analyzed[-2]["ruleset"]=="1.1.2"
+    assert raw[:-2]+[dict(raw[-2],ruleset="1.1.2"),raw[-1]]==analyzed
     proof=json.loads((timeline/"evidence.json").read_bytes())
     events=[r for r in raw if r.get("sequence")]
     assert len(events)==raw[-1]["events"]

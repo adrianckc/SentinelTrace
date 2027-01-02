@@ -50,9 +50,17 @@ def export(p,proc,dest,title="離線核對",notes="預覽 & 一般文字"):
     p.get_by_role("button",name="完成",exact=True).click()
     assert notes in dest.read_text("utf-8") or dest.suffix==".html"
 
+def ready_zh(p,kind):
+    ready(p,kind)
+    if p.input_value("#language") != "zh-HK":
+        p.select_option("#language","zh-HK")
+        p.wait_for_selector('html[lang="zh-HK"]')
+        ready(p,kind)
+
+
 def create(exe,root,db):
     with desktop(exe,"--db",db) as (p,proc):
-        ready(p,"timeline")
+        ready_zh(p,"timeline")
         assert not db.exists()
         open_library(p,0)
         assert not db.exists() and p.is_disabled("#report")
@@ -70,7 +78,7 @@ def create(exe,root,db):
         assert not p.is_visible("#capture")
     for index,src in enumerate((fixture(),Path("Example.pcapng")),2):
         with desktop(exe,"--db",db,"--open",src.resolve()) as (p,proc):
-            ready(p,"timeline" if index==2 else "packet")
+            ready_zh(p,"timeline" if index==2 else "packet")
             if index==2:
                 open_library(p,1)
                 # Hold an independent writer lock on this disposable test
@@ -97,7 +105,7 @@ def create(exe,root,db):
 
 def reopen(exe,root,db,out):
     with desktop(exe,"--db",db) as (p,proc):
-        ready(p,"timeline")
+        ready_zh(p,"timeline")
         open_library(p,3)
         assert p.locator("#historyMetrics strong").all_text_contents()==["3","114","3","39"]
         assert p.locator("#historyTable tbody tr").count()==3
